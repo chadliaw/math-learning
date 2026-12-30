@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}程度測驗{% endblock %}
+{% block main_class %}test-page{% endblock %}
+{% block head %}<script type="module" src="{{ root }}static/test.js"></script>{% endblock %}
+{% block main %}
+<div id="test">
+  <h1>程度測驗</h1>
+  <p>測驗會依你的作答挑選下一題。答對較難的題目，就不再問它的先備知識；不會的題目請選「我還不會」，猜對反而會讓推薦的文章太難。</p>
+  <form id="scope">
+    <fieldset>
+      <legend>你想學什麼？</legend>
+      <label><input type="radio" name="scope" value="" checked> 微積分與線性代數</label>
+      <label><input type="radio" name="scope" value="微積分"> 微積分</label>
+      <label><input type="radio" name="scope" value="線性代數"> 線性代數</label>
+    </fieldset>
+    <button class="button">開始測驗</button>
+  </form>
+  <noscript><p>測驗需要啟用 JavaScript。</p></noscript>
+</div>
+{% endblock %}

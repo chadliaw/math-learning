@@ -1,0 +1,70 @@
+import { loadKnown, saveKnown, stateOf, readyList, nextOf, prereqsOf, articleLink, card, el } from "./graph.js";
+import { questionView, typeset } from "./question.js";
+
+typeset();
+
+const LABEL = { known: "已學會", ready: "可以開始讀", locked: "還缺先備" };
+function paintProgress() {
+  const known = loadKnown();
+  for (const node of document.querySelectorAll("[data-slug]")) {
+    const state = stateOf(node.dataset.slug, known);
+    node.dataset.state = state;
+    if (known.size) (node.closest("svg") ? node : node.querySelector("a"))?.setAttribute("aria-description", LABEL[state]);
+  }
+  document.body.classList.toggle("has-progress", known.size > 0);
+}
+paintProgress();
+document.addEventListener("progress", paintProgress);
+addEventListener("storage", paintProgress);
+
+// 首頁：接著讀
+const next = document.querySelector("#next");
+if (next) {
+  const known = loadKnown();
+  const list = known.size ? readyList(known).slice(0, 3) : [];
+  next.hidden = !list.length;
+  next.querySelector("ul").replaceChildren(...list.map(card));
+}
+
+// 文章頁
+const article = document.querySelector("[data-article]");
+if (article) {
+  const slug = article.dataset.article;
+  const questions = JSON.parse(document.querySelector("#questions").textContent);
+  for (const slot of article.querySelectorAll("[data-question]"))
+    slot.replaceChildren(questionView(questions[slot.dataset.question]));
+
+  const button = document.querySelector("#mark-known"), status = document.querySelector("#unlocked");
+  const paint = () => {
+    const known = loadKnown(), done = known.has(slug);
+    button.setAttribute("aria-pressed", done);
+    button.textContent = done ? "✓ 已學會（點擊取消）" : "我學會了";
+    const ready = done ? nextOf(slug).filter((s) => stateOf(s, known) === "ready") : [];
+    status.replaceChildren(...(ready.length ? ["現在可以讀：", ...ready.flatMap((s, i) => (i ? ["、", articleLink(s)] : [articleLink(s)]))] : []));
+  };
+  button.addEventListener("click", () => {
+    const known = loadKnown();
+    known.has(slug) ? known.delete(slug) : known.add(slug);
+    saveKnown(known);
+    paint();
+  });
+  paint();
+
+  const known = loadKnown(), missing = prereqsOf(slug).filter((p) => !known.has(p));
+  if (known.size && missing.length && !known.has(slug))
+    article.querySelector("header").append(el("p", { className: "missing" },
+      "建議先讀：", ...missing.flatMap((s, i) => (i ? ["、", articleLink(s)] : [articleLink(s)]))));
+}
+
+// 動畫：接近畫面才載入
+const watcher = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    watcher.unobserve(target);
+    const stage = target.querySelector(".anim-stage");
+    import(`./anim/${target.dataset.anim}.js`)
+      .then((m) => m.default(stage, JSON.parse(target.dataset.params)))
+      .catch((err) => { console.error(err); stage.textContent = "動畫載入失敗，請重新整理頁面。"; });
+  }
+}, { rootMargin: "400px" });
+document.querySelectorAll("[data-anim]").forEach((f) => watcher.observe(f));

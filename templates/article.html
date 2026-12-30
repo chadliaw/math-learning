@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block description %}{{ a.summary }}{% endblock %}
+{% block main_class %}reading f-{{ a.css }}{% endblock %}
+{% block main %}
+{% macro links(slugs) %}
+<ul>{% for s in slugs %}<li data-slug="{{ s }}"><a href="../{{ s }}/">{{ articles[s].title }}</a></li>{% endfor %}</ul>
+{% endmacro %}
+<article data-article="{{ a.slug }}">
+  <header>
+    <p class="field-name">{{ a.field }}</p>
+    <h1>{{ a.title }}</h1>
+    <p class="summary">{{ a.summary }}</p>
+  </header>
+  <div class="prose">
+{{ a.html | safe }}
+  </div>
+  <script type="application/json" id="questions">{{ a.questions | tojson }}</script>
+  <footer>
+    <button type="button" class="button" id="mark-known" aria-pressed="false">我學會了</button>
+    <p id="unlocked" role="status"></p>
+  </footer>
+</article>
+<aside aria-label="這篇在知識圖中的位置">
+  <div class="chain">
+    <div><h2>先備知識</h2>{% if a.prereqs %}{{ links(a.prereqs) }}{% else %}<p>不需要，可以直接開始。</p>{% endif %}</div>
+    <div class="here"><strong>{{ a.title }}</strong></div>
+    <div><h2>學會後可以讀</h2>{% if a.next %}{{ links(a.next) }}{% else %}<p>這是目前的終點。</p>{% endif %}</div>
+  </div>
+  {% if mentioned_by %}<div class="mentions"><h2>也提到這篇</h2>{{ links(mentioned_by | map(attribute='slug')) }}</div>{% endif %}
+  <p><a href="../../map/#{{ a.slug }}">在知識圖中查看</a></p>
+</aside>
+{% endblock %}

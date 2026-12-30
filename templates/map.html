@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}知識圖{% endblock %}
+{% block main_class %}map-page{% endblock %}
+{% block head %}<script type="module" src="{{ root }}static/map.js"></script>{% endblock %}
+{% block main %}
+<header>
+  <h1>知識圖</h1>
+  <p>箭頭由先備知識指向需要它的文章。點選一篇，查看抵達它的完整路徑。</p>
+  <ul class="legend">
+    <li><i class="k-known"></i>已學會</li><li><i class="k-ready"></i>可以開始讀</li><li><i class="k-locked"></i>還缺先備</li>
+    <li class="f-calc"><i class="k-field"></i>微積分</li><li class="f-base"><i class="k-field"></i>基礎</li><li class="f-linalg"><i class="k-field"></i>線性代數</li>
+  </ul>
+</header>
+<div class="map-layout">
+  <div class="map-scroll" tabindex="0" role="region" aria-label="知識圖，可捲動">
+    <svg class="map" viewBox="0 0 {{ map.width }} {{ map.height }}" style="max-width: {{ map.width }}px">
+      <defs>{% for id in ['arrow', 'arrow-on'] %}<marker id="{{ id }}" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>{% endfor %}</defs>
+      {% for e in map.edges %}
+      <path class="edge" data-from="{{ e.from }}" data-to="{{ e.to }}" d="{{ e.d }}"/>
+      {% endfor %}
+      {% for n in map.nodes %}
+      {% set a = articles[n.slug] %}
+      <a class="node f-{{ a.css }}" data-slug="{{ n.slug }}" href="../articles/{{ n.slug }}/" transform="translate({{ n.x }} {{ n.y }})">
+        <rect width="{{ map.w }}" height="{{ map.h }}" rx="6"/>
+        <text x="{{ map.w / 2 }}" y="{{ map.h / 2 }}"{% if a.title | length > 8 %} textLength="{{ map.w - 14 }}" lengthAdjust="spacingAndGlyphs"{% endif %}>{{ a.title }}</text>
+      </a>
+      {% endfor %}
+    </svg>
+  </div>
+  <section id="detail" aria-live="polite"><p class="muted">尚未選擇文章。</p></section>
+</div>
+<p class="reset"><button type="button" class="link" id="reset">清除學習進度</button></p>
+{% endblock %}
