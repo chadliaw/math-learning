@@ -39,6 +39,12 @@ prerequisites:
 
 ^thm-det-multilinear
 
+> [!proof]- 證明
+> 對 $n$ 歸納，$n = 1$ 顯然。設 $n \ge 2$，第 $r$ 列是 $u + kv$。
+>
+> - $r = 1$：展開式中 $A_{1j} = u_j + kv_j$，而 $\tilde A_{1j}$ 與第一列無關，所以可以直接拆開
+> - $r > 1$：$A_{1j}$ 不變，而每個 $\tilde A_{1j}$ 有一列是 $u$ 與 $v$ 各刪去第 $j$ 個分量後的 $u' + kv'$。由歸納假設，$\det(\tilde A_{1j})$ 可以拆開，代回展開式即可
+
 > [!warning] 不是對整個矩陣線性
 > 一般而言 $\det(A + B) \ne \det A + \det B$，而 $\det(kA) = k^n\det A$。
 
@@ -48,6 +54,17 @@ prerequisites:
 > 依據：[[#^def-determinant|行列式]]、[[#^thm-det-multilinear|行列式對每一列線性]]
 
 ^thm-det-expansion
+
+> [!proof]- 證明
+> **先證特例**：若 $B$ 的第 $i$ 列是 $e_k$（第 $k$ 個分量為 $1$，其餘為 $0$），則 $\det(B) = (-1)^{i+k}\det(\tilde B_{ik})$。
+>
+> 對 $n$ 歸納。$i = 1$ 時就是定義，$n = 1$ 也包含在內。設 $i > 1$，沿第一列展開。$\tilde B_{1k}$ 有一列全為 $0$，由[[#^thm-det-multilinear|行列式對每一列線性]]，行列式是 $0$。對 $j \ne k$，$\tilde B_{1j}$ 的第 $i - 1$ 列只有一個 $1$，$j < k$ 時在第 $k - 1$ 個位置，$j > k$ 時在第 $k$ 個位置。設 $C_j$ 是從 $B$ 刪去第 $1$、$i$ 列與第 $j$、$k$ 行的矩陣（$n = 2$ 時約定 $\det C_j = 1$），由歸納假設
+> $$
+> \det(B) = (-1)^{i+k}\Big[\sum_{j<k}(-1)^{1+j}B_{1j}\det(C_j) + \sum_{j>k}(-1)^{j}B_{1j}\det(C_j)\Big].
+> $$
+> 括號內正是 $\tilde B_{ik}$ 沿第一列的展開，因為刪去第 $k$ 行之後，$j > k$ 的行變成第 $j - 1$ 行。特例得證。
+>
+> **一般情形**：$A$ 的第 $i$ 列是 $\sum_j A_{ij}e_j$。由對第 $i$ 列的線性，$\det(A) = \sum_j A_{ij}\det(B_j)$，其中 $B_j$ 是把第 $i$ 列換成 $e_j$ 的矩陣。由特例，$\det(B_j) = (-1)^{i+j}\det(\tilde A_{ij})$。
 
 > [!corollary] 兩列相同時行列式為零
 > 若 $A$ 有兩列相同，則 $\det(A) = 0$。
@@ -70,12 +87,27 @@ prerequisites:
 
 ^thm-det-row-operations
 
+> [!proof]- 證明
+> 只寫出有關的兩列 $u$、$v$，其他列固定。
+>
+> **交換**：由[[#^cor-det-equal-rows|兩列相同時行列式為零]]與線性，
+> $$
+> 0 = \det(u + v, u + v) = \det(u, u) + \det(u, v) + \det(v, u) + \det(v, v) = \det(u, v) + \det(v, u).
+> $$
+>
+> **倍數**：由線性，$\det(ku, v) = k\det(u, v)$。
+>
+> **相加**：$\det(u, v + ku) = \det(u, v) + k\det(u, u) = \det(u, v)$。
+
 > [!theorem] 三角矩陣的行列式
 > 上三角或下三角矩陣的行列式，等於對角線元素的乘積。
 >
-> 依據：[[#^def-determinant|行列式]]
+> 依據：[[#^def-determinant|行列式]]、[[#^thm-det-expansion|餘因子展開]]
 
 ^thm-det-triangular
+
+> [!proof]- 證明
+> 下三角矩陣的第一列只有 $A_{11}$ 可能不為 $0$，所以 $\det(A) = A_{11}\det(\tilde A_{11})$，而 $\tilde A_{11}$ 仍是下三角矩陣，由歸納即得。上三角矩陣則由[[#^thm-det-expansion|餘因子展開]]沿最後一列展開，只剩 $(-1)^{n+n}A_{nn}\det(\tilde A_{nn})$，同樣歸納。
 
 沿列展開 $n$ 階行列式需要大約 $n!$ 次乘法。先用列運算化成三角形，只需要大約 $\frac{n^3}{3}$ 次。$n = 20$ 時，前者約 $2 \times 10^{18}$，後者不到三千。
 

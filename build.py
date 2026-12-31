@@ -344,7 +344,7 @@ class Renderer:
                     if name not in self.names:
                         self.fail(f"連結 [[{name}]] 指向不存在的文章")
                     slug = self.names[name]
-                    if slug != self.current.slug:
+                    if slug != self.current.slug and not (match[3] or "").startswith("^"):  # 證明裡的引用不算「也提到」
                         self.current.mentions.add(slug)
                     href = f"../{slug}/{href}"
                 token.content = f'<a class="wikilink" href="{href}">{text}</a>'
