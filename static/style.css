@@ -2,7 +2,7 @@
   --paper: #fcfdfe; --raised: #f1f5f9; --ink: #18212d; --muted: #586474;
   --rule: #dfe5ec; --rule-strong: #a9b4c1;
   --a: #2563b8; --b: #b9510b; --bad: #bd2f3c; --good: #1b7a43;
-  --calc: #2563b8; --linalg: #0c7265; --base: #6a5a2b; --algebra: #82409f; --on-field: #fff;
+  --calc: #2563b8; --linalg: #0c7265; --base: #6a5a2b; --algebra: #82409f; --logic: #a8325c; --on-field: #fff;
   --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -10,13 +10,14 @@
     --paper: #12181f; --raised: #1b232d; --ink: #e4e9ef; --muted: #9ba8b7;
     --rule: #2a3440; --rule-strong: #566576;
     --a: #7eb0f5; --b: #f0a064; --bad: #f08a92; --good: #74cf97;
-    --calc: #7eb0f5; --linalg: #5fcbb9; --base: #d3bd7c; --algebra: #cf9fe8; --on-field: #12181f;
+    --calc: #7eb0f5; --linalg: #5fcbb9; --base: #d3bd7c; --algebra: #cf9fe8; --logic: #f29ab8; --on-field: #12181f;
   }
 }
 .f-calc { --field: var(--calc); }
 .f-linalg { --field: var(--linalg); }
 .f-base { --field: var(--base); }
 .f-algebra { --field: var(--algebra); }
+.f-logic { --field: var(--logic); }
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
@@ -60,10 +61,10 @@ button.link { background: none; border: 0; padding: .3rem 0; color: var(--a); te
 .cards li { background: var(--raised); border-radius: 8px; padding: 1rem 1.2rem; }
 .cards a { font-size: 1.2rem; font-weight: 600; display: block; }
 .cards p { margin: .3rem 0 0; font-size: .95rem; line-height: 1.7; }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2.5rem; }
+.fields { display: grid; gap: 3.5rem; }
 .field h3 { font-size: 1.35rem; color: var(--field); border-bottom: 2px solid; padding-bottom: .4rem; margin: 0; }
 .field h4 { margin: 1.6rem 0 0; font-size: .95rem; color: var(--muted); }
-.field ol { list-style: none; padding: 0; margin: 0; }
+.field ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0 2rem; }
 .field li { padding: .85rem 0; border-bottom: 1px solid var(--rule); }
 .field li a { font-weight: 600; color: var(--ink); }
 .field li p { margin: .1rem 0 0; font-size: .92rem; line-height: 1.65; color: var(--muted); }
@@ -79,7 +80,7 @@ article > header { border-bottom: 1px solid var(--rule); padding-bottom: 1.2rem;
 .prose p, .prose li { overflow-wrap: anywhere; }
 .math.block, div.math { overflow-x: auto; overflow-y: hidden; padding: .3rem 0; margin: 1.2rem 0; }
 .math .katex-display { margin: 0; }
-.katex { font-size: 1.1em; }
+.katex { font-size: 1.1em; position: relative; } /* 讓隱藏的 MathML 留在捲動區內 */
 .prose table { border-collapse: collapse; margin: 1.4rem 0; display: block; overflow-x: auto; }
 .prose th, .prose td { padding: .5rem 1rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 .prose th { border-bottom-color: var(--rule-strong); }
@@ -148,7 +149,7 @@ progress::-moz-progress-bar { background: var(--a); }
 #arrow path { fill: var(--rule-strong); }
 #arrow-on path { fill: var(--ink); }
 .node rect { fill: var(--paper); stroke: var(--field); stroke-width: 2; }
-.node text { font-size: 15px; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+.node text { font-size: 16px; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
 .node:hover rect { fill: var(--raised); }
 .node[data-state="known"] rect { fill: var(--field); }
 .node[data-state="known"] text { fill: var(--on-field); }
@@ -194,3 +195,9 @@ progress::-moz-progress-bar { background: var(--a); }
 }
 body:has(.map-page) header.site { max-width: 84rem; }
 .test-page .cards { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.truth-scroll { overflow-x: auto; padding: 1rem 1rem .2rem; }
+.prose .truth { display: table; border-collapse: collapse; width: 100%; margin: 0; }
+.truth th, .truth td { padding: .45rem .9rem; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.truth th:nth-child(2), .truth td:nth-child(2) { border-right: 1px solid var(--rule-strong); }
+.truth .false { color: var(--bad); }
+.truth .on { background: var(--raised); font-weight: 700; box-shadow: inset 0 0 0 2px var(--ink); }

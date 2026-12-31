@@ -27,10 +27,11 @@ from mdit_py_plugins.dollarmath import dollarmath_plugin
 ROOT = Path(__file__).parent
 CONTENT, STATIC, TEMPLATES, DIST = (ROOT / d for d in ("content", "static", "templates", "dist"))
 
-# 領域 = content/ 底下的第一層資料夾。FIELDS 是首頁順序，MAP_ORDER 是知識圖由左到右的位置。
-FIELDS = ["基礎", "微積分", "線性代數", "抽象代數"]
-MAP_ORDER = ["微積分", "基礎", "線性代數", "抽象代數"]
-FIELD_CLASS = {"基礎": "base", "微積分": "calc", "線性代數": "linalg", "抽象代數": "algebra"}
+# 領域 = content/ 底下的第一層資料夾。FIELDS 是首頁順序，MAP_COLUMN 是知識圖由左到右的欄位（可共用）。
+FIELDS = ["基礎數學", "基礎", "微積分", "線性代數", "抽象代數"]
+MAP_COLUMN = {"微積分": 0, "基礎": 1, "線性代數": 2, "基礎數學": 3, "抽象代數": 3}
+FIELD_CLASS = {"基礎數學": "logic", "基礎": "base", "微積分": "calc", "線性代數": "linalg",
+               "抽象代數": "algebra"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 
 WIKILINK = re.compile(r"(!?)\[\[([^\[\]|#]*)(?:#([^\[\]|]+))?(?:\|([^\[\]]+))?\]\]")
@@ -159,7 +160,7 @@ def layout_map(articles: dict[str, Article], order: list[str]) -> dict:
     level: dict = {}
     for s in order:
         level[s] = max((level[p] + 1 for p in articles[s].prereqs), default=0)
-    side = {s: (MAP_ORDER.index(articles[s].field) if articles[s].field in MAP_ORDER else 1) for s in order}
+    side = {s: MAP_COLUMN.get(articles[s].field, 1) for s in order}
     chains, links = {}, []
     for p, s in edges:
         chain = [p]
