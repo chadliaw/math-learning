@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}定義與定理{% endblock %}
+{% block main_class %}index-page{% endblock %}
+{% block head %}<script type="module" src="{{ root }}static/theorems.js"></script>{% endblock %}
+{% block main %}
+<header>
+  <h1>定義與定理</h1>
+  <p>每一項都標明依據哪些前面的定義或定理。展開後可以看內容，也能一路追溯到起點。</p>
+</header>
+<form class="finder" role="search">
+  <label for="find">搜尋名稱</label>
+  <input type="search" id="find" placeholder="例如：維度、同構、特徵" autocomplete="off">
+  <fieldset><legend class="visually-hidden">種類</legend>
+    <label><input type="radio" name="kind" value="" checked> 全部</label>
+    <label><input type="radio" name="kind" value="definition"> 定義</label>
+    <label><input type="radio" name="kind" value="theorem"> 定理、引理與推論</label>
+  </fieldset>
+  <p id="count" role="status">共 {{ items | length }} 項</p>
+</form>
+{% for f in fields %}
+<section class="f-{{ field_class.get(f, 'base') }}" data-group>
+  <h2>{{ f }}</h2>
+  {% for chapter, group in ordered | selectattr('field', 'eq', f) | groupby('chapter') %}
+  <div class="index-chapter" data-group>
+  {% if chapter %}<h3>{{ chapter }}</h3>{% endif %}
+  {% for a in group if a.items %}
+  <div class="index-article" data-group>
+    <h4><a href="../articles/{{ a.slug }}/">{{ a.title }}</a></h4>
+    <div>
+    {% for i in a.items %}
+    <details id="{{ i.id }}" data-kind="{{ i.kind }}" data-name="{{ i.name }}">
+      <summary><span class="kind kind-{{ i.kind }}">{{ i.label }}</span> {{ i.name }}</summary>
+      <template>{{ i.html | replace('href="../', 'href="../articles/') | safe }}</template>
+    </details>
+    {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+<script type="application/json" id="items">{{ item_graph | tojson }}</script>
+{% endblock %}

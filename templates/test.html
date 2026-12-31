@@ -10,7 +10,7 @@
     <fieldset>
       <legend>你想學什麼？</legend>
       <label><input type="radio" name="scope" value="" checked> 全部</label>
-      {% for f in fields if f != '基礎' %}
+      {% for f in fields if f != '函數基礎' %}
       <label><input type="radio" name="scope" value="{{ f }}"> {{ f }}</label>
       {% endfor %}
     </fieldset>

@@ -13,32 +13,56 @@ prerequisites:
 
 ## 三個定理
 
-> [!note] 第一 Sylow 定理
+> [!theorem] 第一 Sylow 定理
 > 對每個 $1 \le i \le n$，$G$ 都有 $p^i$ 階子群。而且每個 $p^i$ 階子群（$i < n$）都是某個 $p^{i+1}$ 階子群的正規子群。
+>
+> 依據：[[群作用#^thm-p-group|p-群的不動點]]、[[陪集與拉格朗日定理#^thm-lagrange|拉格朗日定理]]
+
+^thm-sylow-1
 
 階為最大次方 $p^n$ 的子群，稱為 **Sylow $p$-子群**。
 
-> [!note] 第二 Sylow 定理
+> [!theorem] 第二 Sylow 定理
 > 任兩個 Sylow $p$-子群 $P_1$、$P_2$ 都共軛：存在 $g \in G$ 使 $P_2 = gP_1g^{-1}$。
+>
+> 依據：[[#^thm-sylow-1|第一 Sylow 定理]]、[[群作用#^thm-p-group|p-群的不動點]]
 
-> [!note] 第三 Sylow 定理
+^thm-sylow-2
+
+> [!theorem] 第三 Sylow 定理
 > Sylow $p$-子群的個數 $n_p$ 滿足
 > $$
 > n_p \equiv 1 \pmod p, \qquad n_p \mid m.
 > $$
+>
+> 依據：[[#^thm-sylow-2|第二 Sylow 定理]]、[[群作用#^thm-p-group|p-群的不動點]]
 
-第一定理在 $i = 1$ 的情形給出**柯西定理**：$p$ 整除 $|G|$ 時，$G$ 有 $p$ 階元素。
+^thm-sylow-3
+
+> [!corollary] 柯西定理
+> 若質數 $p$ 整除 $|G|$，則 $G$ 有 $p$ 階元素。
+>
+> 依據：[[#^thm-sylow-1|第一 Sylow 定理]]
+
+^cor-cauchy
+
+這是第一定理在 $i = 1$ 的情形：$p$ 階子群必為循環群，它的生成元就是 $p$ 階元素。
 
 > [!note] 第二定理的證明想法
 > 讓 $P_2$ 以左乘作用在 $P_1$ 的左陪集上。陪集共有 $m$ 個，不是 $p$ 的倍數，由[[群作用#p-群|不動點的同餘式]]，至少有一個陪集 $gP_1$ 不被移動。這表示 $g^{-1}P_2g \subseteq P_1$，兩者的階相同，所以相等。
 
 ## 個數為一就是正規
 
-共軛只會把 Sylow $p$-子群送到 Sylow $p$-子群，所以
+> [!corollary] Sylow 子群何時正規
+> $$
+> n_p = 1 \iff \text{Sylow } p\text{-子群是正規子群}.
+> $$
+>
+> 依據：[[#^thm-sylow-2|第二 Sylow 定理]]、[[正規子群與商群#^def-normal-subgroup|正規子群]]
 
-$$
-n_p = 1 \iff \text{Sylow } p\text{-子群是正規子群}.
-$$
+^cor-sylow-normal
+
+理由是共軛只會把 Sylow $p$-子群送到 Sylow $p$-子群，而第二定理說它們全都共軛。
 
 這是最常用的結論。只要算出 $n_p$ 只能是 $1$，就找到了一個正規子群。
 

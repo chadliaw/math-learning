@@ -28,17 +28,39 @@ ROOT = Path(__file__).parent
 CONTENT, STATIC, TEMPLATES, DIST = (ROOT / d for d in ("content", "static", "templates", "dist"))
 
 # 領域 = content/ 底下的第一層資料夾。FIELDS 是首頁順序，MAP_COLUMN 是知識圖由左到右的欄位（可共用）。
-FIELDS = ["基礎數學", "基礎", "微積分", "線性代數", "抽象代數"]
-MAP_COLUMN = {"微積分": 0, "基礎": 1, "線性代數": 2, "基礎數學": 3, "抽象代數": 3}
-FIELD_CLASS = {"基礎數學": "logic", "基礎": "base", "微積分": "calc", "線性代數": "linalg",
+FIELDS = ["基礎數學", "函數基礎", "微積分", "線性代數", "抽象代數"]
+MAP_COLUMN = {"微積分": 0, "函數基礎": 1, "線性代數": 2, "基礎數學": 3, "抽象代數": 3}
+FIELD_CLASS = {"基礎數學": "logic", "函數基礎": "base", "微積分": "calc", "線性代數": "linalg",
                "抽象代數": "algebra"}
+# 有結構的區塊：> [!theorem] 名稱 … 最後一行「依據：[[文章#^id|名稱]]」，區塊後接 ^id
+ITEM_KINDS = {"definition": "定義", "theorem": "定理", "lemma": "引理", "corollary": "推論"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 
+ITEM = re.compile(rf"^> \[!({'|'.join(ITEM_KINDS)})\][+-]?[ ]*(.*)\n((?:>.*\n)*)\n*(?:\^([\w-]+)[ ]*$)?", re.M)
 WIKILINK = re.compile(r"(!?)\[\[([^\[\]|#]*)(?:#([^\[\]|]+))?(?:\|([^\[\]]+))?\]\]")
 
 
 class BuildError(Exception):
     """內容有錯，訊息直接顯示給作者看。"""
+
+
+@dataclass
+class Item:
+    """一個定義、定理、引理或推論。"""
+    id: str
+    kind: str
+    name: str
+    number: int  # 同一篇文章裡，同一種類的第幾個
+    slug: str
+    text: str
+    dep_links: list[tuple[str, str]]  # (文章名，空字串表示本篇；id)
+    deps: list[str] = field(default_factory=list)
+    uses: list[str] = field(default_factory=list)
+    html: str = ""
+
+    @property
+    def label(self) -> str:
+        return f"{ITEM_KINDS[self.kind]} {self.number}"
 
 
 @dataclass
@@ -55,6 +77,7 @@ class Article:
     next: list[str] = field(default_factory=list)
     mentions: set[str] = field(default_factory=set)
     questions: list[dict] = field(default_factory=list)
+    items: list[Item] = field(default_factory=list)
     html: str = ""
 
     @property
@@ -93,7 +116,8 @@ def load_articles() -> dict[str, Article]:
         articles[slug] = Article(
             title=path.stem, slug=slug, field=rel.parts[0], summary=meta.get("summary") or "",
             chapter=str(meta.get("chapter") or ""),
-            prereq_names=prereqs, body=match[2], path=rel,
+            prereq_names=prereqs, path=rel,
+            body=re.sub(r"%%.*?%%", "", match[2].replace("\r\n", "\n"), flags=re.S),  # 去掉 Obsidian 註解
         )
     if not articles:
         raise BuildError("content/ 裡沒有文章")
@@ -230,6 +254,41 @@ def layout_map(articles: dict[str, Article], order: list[str]) -> dict:
     }
 
 
+def load_items(articles: dict[str, Article], names: dict[str, str], order: list[str]) -> dict[str, Item]:
+    """收集定義與定理並檢查依據：只能引用本篇前面的，或先備文章裡的，所以不會循環論證。"""
+    items: dict[str, Item] = {}
+    anc = ancestors(articles, order)
+    for slug in order:
+        a = articles[slug]
+        counts: dict[str, int] = defaultdict(int)
+        for m in ITEM.finditer(a.body):
+            kind, name, text, item_id = m.groups()
+            if not name.strip() or not item_id:
+                raise BuildError(f"{a.path}：「{ITEM_KINDS[kind]} {name}」需要名稱，並在區塊後空一行寫上 ^id")
+            if item_id in items:
+                raise BuildError(f"{a.path}：^{item_id} 與 {articles[items[item_id].slug].path} 重複")
+            lines = dequote(text).rstrip("\n").split("\n")
+            links = []
+            if lines[-1].startswith("依據："):
+                links = [((link[2] or "").strip(), (link[3] or "").strip()) for link in WIKILINK.finditer(lines.pop())]
+                if not links:
+                    raise BuildError(f"{a.path}：^{item_id} 的依據要寫成 [[文章#^id|名稱]]")
+            counts[kind] += 1
+            item = Item(item_id, kind, name.strip(), counts[kind], slug, "\n".join(lines), links)
+            for title, anchor in links:
+                dep = items.get(anchor.removeprefix("^"))
+                where = names.get(title) if title else slug
+                if not anchor.startswith("^") or not dep or dep.slug != where:
+                    raise BuildError(f"{a.path}：^{item_id} 的依據 [[{title}#{anchor}]] 不存在，或寫在它後面")
+                if where != slug and where not in anc[slug]:
+                    raise BuildError(f"{a.path}：^{item_id} 依據了 [[{title}]]，但它不是這篇的先備文章")
+                item.deps.append(dep.id)
+                dep.uses.append(item_id)
+            items[item_id] = item
+            a.items.append(item)
+    return items
+
+
 # ---------- Markdown ----------
 
 def heading_id(text: str) -> str:
@@ -241,8 +300,8 @@ def dequote(text: str) -> str:
 
 
 class Renderer:
-    def __init__(self, articles: dict[str, Article], names: dict[str, str]):
-        self.articles, self.names = articles, names
+    def __init__(self, articles: dict[str, Article], names: dict[str, str], items: dict[str, Item]):
+        self.articles, self.names, self.items = articles, names, items
         self.files = {p.name: p.relative_to(CONTENT).as_posix() for p in CONTENT.rglob("*")
                       if p.suffix.lower() in IMAGE_SUFFIXES}
         self.used_files: set[str] = set()
@@ -275,6 +334,11 @@ class Renderer:
                 token.content = f'<img src="../../files/{html.escape(self.files[name])}" alt="{alt}"{size}>'
             else:
                 text = html.escape(label or (f"{name} › {anchor}" if name and anchor else name or anchor or ""))
+                if anchor and anchor.startswith("^"):
+                    item = self.items.get(anchor[1:])
+                    if not item or item.slug != (self.names.get(name) if name else self.current.slug):
+                        self.fail(f"連結 [[{name}#{anchor}]] 指向不存在的定義或定理")
+                    text, anchor = html.escape(label or item.name), anchor[1:]
                 href = f"#{html.escape(heading_id(anchor))}" if anchor else ""
                 if name:
                     if name not in self.names:
@@ -309,7 +373,7 @@ class Renderer:
             if not tokens[i + 2].content:
                 del tokens[i + 1:i + 4]
             default = {"note": "說明", "example": "例題", "warning": "注意", "tip": "提示",
-                       "success": "解答", "info": "補充"}.get(kind, kind)
+                       "success": "解答", "info": "補充", "proof": "證明"}.get(kind, kind)
             tokens[i + 1:i + 1] = [
                 Token("html_block", "", 0, content=f'<{title_tag} class="callout-title">'),
                 Token("inline", "", 0, content=title or default, children=[]),
@@ -356,11 +420,29 @@ class Renderer:
         })
         return f'\n<div class="quiz" data-question="{number}"></div>\n'
 
+    def item_link(self, item_id: str, here: str) -> str:
+        item = self.items[item_id]
+        page = "" if item.slug == here else f"../{item.slug}/"
+        return f'<a href="{page}#{item_id}">{html.escape(item.name)}</a>'
+
+    def _item(self, item: Item) -> str:
+        item.html = self.md.render(item.text)
+        links = {key: "、".join(self.item_link(i, item.slug) for i in ids) for key, ids in (("依據", item.deps), ("用於", item.uses))}
+        deps = f'<p class="deps"><b>依據</b> {links["依據"]}</p>\n' if item.deps else ""
+        if item.uses:
+            deps += f'<details class="deps"><summary>用於 {len(item.uses)} 項</summary>{links["用於"]}</details>\n'
+        # 內容可能含空行，不能直接放回 Markdown；先放佔位標記，算完再換回來
+        self.blocks.append(
+            f'<section class="item {item.kind}" id="{item.id}">\n<p class="item-title"><span class="kind">{item.label}</span> '
+            f'<a href="../../theorems/#{item.id}">{html.escape(item.name)}</a></p>\n{item.html}{deps}</section>')
+        return f"\n<!--item:{len(self.blocks) - 1}-->\n"
+
     def render(self, article: Article) -> None:
         self.current = article
-        body = re.sub(r"%%.*?%%", "", article.body.replace("\r\n", "\n"), flags=re.S)  # Obsidian 註解
+        self.blocks: list[str] = []
+        body = ITEM.sub(lambda m: self._item(self.items[m[4]]), article.body)
         body = re.sub(r"^> \[!quiz\].*\n(?:>.*(?:\n|\Z))*", lambda m: self._question(m[0]), body, flags=re.M)
-        article.html = self.md.render(body)
+        article.html = re.sub(r"<!--item:(\d+)-->", lambda m: self.blocks[int(m[1])], self.md.render(body))
         if not article.questions:
             print(f"  提示：{article.title} 沒有測驗題，程度測驗無法直接判斷這篇")
 
@@ -371,7 +453,8 @@ def build() -> None:
     started = time.time()
     articles = load_articles()
     names, order = link_graph(articles)
-    renderer = Renderer(articles, names)
+    items = load_items(articles, names, order)
+    renderer = Renderer(articles, names, items)
     for slug in order:
         renderer.render(articles[slug])
 
@@ -389,6 +472,8 @@ def build() -> None:
     page("index.html", "index.html")
     page("test/index.html", "test.html")
     page("map/index.html", "map.html", map=layout_map(articles, order))
+    page("theorems/index.html", "theorems.html", items=items, item_graph=[
+        {"id": i.id, "name": i.name, "slug": i.slug, "deps": i.deps} for i in items.values()])
     # 404 會在任意深度的網址出現，相對路徑不可靠，所以做成不依賴資源的單頁
     page("404.html", "404.html")
     for a in articles.values():
@@ -416,7 +501,7 @@ def build() -> None:
         if not target.exists() or target.read_bytes() != data:
             target.write_bytes(data)
     edges = sum(len(a.prereqs) for a in articles.values())
-    print(f"完成：{len(articles)} 篇文章、{edges} 條先備關係、"
+    print(f"完成：{len(articles)} 篇文章、{edges} 條先備關係、{len(items)} 個定義與定理、"
           f"{sum(len(a.questions) for a in articles.values())} 題（{time.time() - started:.1f}s）")
 
 
