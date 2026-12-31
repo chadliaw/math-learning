@@ -45,6 +45,9 @@ reset.addEventListener("click", () => {
   select(selected);
 });
 
+const box = svg.parentElement;
+box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; // 圖比畫面寬時，從中間開始看
+
 const fromHash = () => {
   const slug = location.hash.slice(1);
   if (!bySlug.has(slug)) return;

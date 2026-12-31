@@ -14,7 +14,7 @@
 </header>
 <div class="map-layout">
   <div class="map-scroll" tabindex="0" role="region" aria-label="知識圖，可捲動">
-    <svg class="map" viewBox="0 0 {{ map.width }} {{ map.height }}" style="max-width: {{ map.width }}px">
+    <svg class="map" viewBox="0 0 {{ map.width }} {{ map.height }}" style="max-width: {{ map.width }}px; min-width: {{ (map.width * 0.7)|round|int }}px">
       <defs>{% for id in ['arrow', 'arrow-on'] %}<marker id="{{ id }}" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>{% endfor %}</defs>
       {% for e in map.edges %}
       <path class="edge" data-from="{{ e.from }}" data-to="{{ e.to }}" d="{{ e.d }}"/>

@@ -28,10 +28,10 @@ ROOT = Path(__file__).parent
 CONTENT, STATIC, TEMPLATES, DIST = (ROOT / d for d in ("content", "static", "templates", "dist"))
 
 # 領域 = content/ 底下的第一層資料夾。FIELDS 是首頁順序，MAP_COLUMN 是知識圖由左到右的欄位（可共用）。
-FIELDS = ["基礎數學", "函數基礎", "微積分", "線性代數", "抽象代數"]
-MAP_COLUMN = {"微積分": 0, "函數基礎": 1, "線性代數": 2, "基礎數學": 3, "抽象代數": 3}
+FIELDS = ["基礎數學", "函數基礎", "微積分", "線性代數", "抽象代數", "計算機科學"]
+MAP_COLUMN = {"微積分": 0, "函數基礎": 1, "線性代數": 2, "基礎數學": 3, "抽象代數": 3, "計算機科學": 4}
 FIELD_CLASS = {"基礎數學": "logic", "函數基礎": "base", "微積分": "calc", "線性代數": "linalg",
-               "抽象代數": "algebra"}
+               "抽象代數": "algebra", "計算機科學": "cs"}
 # 有結構的區塊：> [!theorem] 名稱 … 最後一行「依據：[[文章#^id|名稱]]」，區塊後接 ^id
 ITEM_KINDS = {"definition": "定義", "theorem": "定理", "lemma": "引理", "corollary": "推論"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
