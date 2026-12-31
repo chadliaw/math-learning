@@ -1,4 +1,4 @@
-import { graph, bySlug, ancestors, descendants, loadKnown, saveKnown, stateOf, articleLink, el, FIELD_CLASS } from "./graph.js";
+import { graph, bySlug, ancestors, descendants, loadKnown, saveKnown, stateOf, articleLink, el } from "./graph.js";
 
 const svg = document.querySelector(".map"), detail = document.querySelector("#detail");
 let selected = null;
@@ -17,7 +17,7 @@ function select(slug) {
   if (!slug) return detail.replaceChildren(el("p", { className: "muted", textContent: "尚未選擇文章。" }));
 
   const known = loadKnown(), n = bySlug.get(slug);
-  detail.className = FIELD_CLASS[n.field] ?? "f-base";
+  detail.className = `f-${n.css}`;
   const path = graph.map((g) => g.slug).filter((s) => up.has(s) && !known.has(s));
   const read = Object.assign(articleLink(slug, "閱讀這篇"), { className: "button" });
   detail.replaceChildren(

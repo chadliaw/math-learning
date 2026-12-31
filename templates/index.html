@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}微積分與線性代數自學{% endblock %}
+{% block title %}微積分、線性代數與抽象代數自學{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block main %}
 <section class="hero">
-  <h1>從你會的地方，<br>接著學微積分與線性代數。</h1>
-  <p>每篇文章都標明需要哪些先備知識。先做一份測驗，找出你現在的位置，再沿著先備關係往前走。</p>
+  <h1>從你會的地方，<br>接著學下一塊數學。</h1>
+  <p>從微積分、線性代數到抽象代數，每篇文章都標明需要哪些先備知識。先做一份測驗，找出你現在的位置，再沿著先備關係往前走。</p>
   <p class="actions">
     <a class="button" href="test/">測測我的程度</a>
     <a class="button quiet" href="map/">看知識圖</a>
@@ -20,11 +20,14 @@
   {% for f in fields %}
     <div class="field f-{{ field_class.get(f, 'base') }}">
       <h3>{{ f }}</h3>
+      {% for chapter, items in ordered | selectattr('field', 'eq', f) | groupby('chapter') %}
+      {% if chapter %}<h4>{{ chapter }}</h4>{% endif %}
       <ol>
-      {% for s in order if articles[s].field == f %}
-        <li data-slug="{{ s }}"><a href="articles/{{ s }}/">{{ articles[s].title }}</a><p>{{ articles[s].summary }}</p></li>
+      {% for a in items %}
+        <li data-slug="{{ a.slug }}"><a href="articles/{{ a.slug }}/">{{ a.title }}</a><p>{{ a.summary }}</p></li>
       {% endfor %}
       </ol>
+      {% endfor %}
     </div>
   {% endfor %}
   </div>

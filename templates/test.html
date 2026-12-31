@@ -9,9 +9,10 @@
   <form id="scope">
     <fieldset>
       <legend>你想學什麼？</legend>
-      <label><input type="radio" name="scope" value="" checked> 微積分與線性代數</label>
-      <label><input type="radio" name="scope" value="微積分"> 微積分</label>
-      <label><input type="radio" name="scope" value="線性代數"> 線性代數</label>
+      <label><input type="radio" name="scope" value="" checked> 全部</label>
+      {% for f in fields if f != '基礎' %}
+      <label><input type="radio" name="scope" value="{{ f }}"> {{ f }}</label>
+      {% endfor %}
     </fieldset>
     <button class="button">開始測驗</button>
   </form>

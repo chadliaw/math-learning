@@ -19,7 +19,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import yaml
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 from mdit_py_plugins.dollarmath import dollarmath_plugin
@@ -27,9 +27,10 @@ from mdit_py_plugins.dollarmath import dollarmath_plugin
 ROOT = Path(__file__).parent
 CONTENT, STATIC, TEMPLATES, DIST = (ROOT / d for d in ("content", "static", "templates", "dist"))
 
-# 領域 = content/ 底下的第一層資料夾；順序決定首頁排列與知識圖的左右位置。
-FIELDS = ["微積分", "基礎", "線性代數"]
-FIELD_CLASS = {"基礎": "base", "微積分": "calc", "線性代數": "linalg"}
+# 領域 = content/ 底下的第一層資料夾。FIELDS 是首頁順序，MAP_ORDER 是知識圖由左到右的位置。
+FIELDS = ["基礎", "微積分", "線性代數", "抽象代數"]
+MAP_ORDER = ["微積分", "基礎", "線性代數", "抽象代數"]
+FIELD_CLASS = {"基礎": "base", "微積分": "calc", "線性代數": "linalg", "抽象代數": "algebra"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 
 WIKILINK = re.compile(r"(!?)\[\[([^\[\]|#]*)(?:#([^\[\]|]+))?(?:\|([^\[\]]+))?\]\]")
@@ -45,6 +46,7 @@ class Article:
     slug: str
     field: str
     summary: str
+    chapter: str  # 選填；同領域的文章在首頁依此分組
     prereq_names: list[str]
     body: str
     path: Path
@@ -89,6 +91,7 @@ def load_articles() -> dict[str, Article]:
             prereqs.append(link[2].strip())
         articles[slug] = Article(
             title=path.stem, slug=slug, field=rel.parts[0], summary=meta.get("summary") or "",
+            chapter=str(meta.get("chapter") or ""),
             prereq_names=prereqs, body=match[2], path=rel,
         )
     if not articles:
@@ -156,7 +159,7 @@ def layout_map(articles: dict[str, Article], order: list[str]) -> dict:
     level: dict = {}
     for s in order:
         level[s] = max((level[p] + 1 for p in articles[s].prereqs), default=0)
-    side = {s: (FIELDS.index(articles[s].field) if articles[s].field in FIELDS else 1) for s in order}
+    side = {s: (MAP_ORDER.index(articles[s].field) if articles[s].field in MAP_ORDER else 1) for s in order}
     chains, links = {}, []
     for p, s in edges:
         chain = [p]
@@ -373,9 +376,9 @@ def build() -> None:
 
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
-    fields = [f for f in ["基礎", "微積分", "線性代數"] if any(a.field == f for a in articles.values())]
+    fields = [f for f in FIELDS if any(a.field == f for a in articles.values())]
     fields += sorted({a.field for a in articles.values()} - set(fields))
-    common = {"articles": articles, "order": order, "fields": fields, "field_class": FIELD_CLASS}
+    common = {"articles": articles, "order": order, "ordered": [articles[s] for s in order], "fields": fields, "field_class": FIELD_CLASS}
     out: dict[str, bytes] = {".nojekyll": b""}
 
     def page(path: str, template: str, **ctx) -> None:
@@ -394,7 +397,7 @@ def build() -> None:
 
     # order 為拓撲排序，前端的推薦路徑直接沿用
     out["graph.json"] = json.dumps(
-        [{"slug": s, "title": articles[s].title, "field": articles[s].field, "summary": articles[s].summary,
+        [{"slug": s, "title": articles[s].title, "field": articles[s].field, "css": articles[s].css, "summary": articles[s].summary,
           "prereqs": articles[s].prereqs} for s in order], ensure_ascii=False).encode()
     out["questions.json"] = json.dumps({s: articles[s].questions for s in order}, ensure_ascii=False).encode()
     for path in STATIC.rglob("*"):
@@ -438,7 +441,7 @@ def try_build() -> bool:
     try:
         build()
         return True
-    except BuildError as err:
+    except (BuildError, TemplateError) as err:
         print(f"建置失敗\n  {err}", file=sys.stderr)
         return False
 

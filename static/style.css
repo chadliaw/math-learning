@@ -2,7 +2,7 @@
   --paper: #fcfdfe; --raised: #f1f5f9; --ink: #18212d; --muted: #586474;
   --rule: #dfe5ec; --rule-strong: #a9b4c1;
   --a: #2563b8; --b: #b9510b; --bad: #bd2f3c; --good: #1b7a43;
-  --calc: #2563b8; --linalg: #0c7265; --base: #6a5a2b; --on-field: #fff;
+  --calc: #2563b8; --linalg: #0c7265; --base: #6a5a2b; --algebra: #82409f; --on-field: #fff;
   --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -10,12 +10,13 @@
     --paper: #12181f; --raised: #1b232d; --ink: #e4e9ef; --muted: #9ba8b7;
     --rule: #2a3440; --rule-strong: #566576;
     --a: #7eb0f5; --b: #f0a064; --bad: #f08a92; --good: #74cf97;
-    --calc: #7eb0f5; --linalg: #5fcbb9; --base: #d3bd7c; --on-field: #12181f;
+    --calc: #7eb0f5; --linalg: #5fcbb9; --base: #d3bd7c; --algebra: #cf9fe8; --on-field: #12181f;
   }
 }
 .f-calc { --field: var(--calc); }
 .f-linalg { --field: var(--linalg); }
 .f-base { --field: var(--base); }
+.f-algebra { --field: var(--algebra); }
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
@@ -59,8 +60,9 @@ button.link { background: none; border: 0; padding: .3rem 0; color: var(--a); te
 .cards li { background: var(--raised); border-radius: 8px; padding: 1rem 1.2rem; }
 .cards a { font-size: 1.2rem; font-weight: 600; display: block; }
 .cards p { margin: .3rem 0 0; font-size: .95rem; line-height: 1.7; }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2.5rem; }
 .field h3 { font-size: 1.35rem; color: var(--field); border-bottom: 2px solid; padding-bottom: .4rem; margin: 0; }
+.field h4 { margin: 1.6rem 0 0; font-size: .95rem; color: var(--muted); }
 .field ol { list-style: none; padding: 0; margin: 0; }
 .field li { padding: .85rem 0; border-bottom: 1px solid var(--rule); }
 .field li a { font-weight: 600; color: var(--ink); }
@@ -141,7 +143,7 @@ progress::-moz-progress-bar { background: var(--a); }
 .map-page { max-width: 84rem; }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 2rem; align-items: start; }
 .map-scroll { overflow-x: auto; }
-.map { display: block; margin: auto; width: 100%; height: auto; min-width: 50rem; }
+.map { display: block; margin: auto; width: 100%; height: auto; min-width: 58rem; }
 .edge { fill: none; stroke: var(--rule-strong); stroke-width: 1.3; marker-end: url(#arrow); }
 #arrow path { fill: var(--rule-strong); }
 #arrow-on path { fill: var(--ink); }

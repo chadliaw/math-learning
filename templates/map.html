@@ -8,7 +8,8 @@
   <p>箭頭由先備知識指向需要它的文章。點選一篇，查看抵達它的完整路徑。</p>
   <ul class="legend">
     <li><i class="k-known"></i>已學會</li><li><i class="k-ready"></i>可以開始讀</li><li><i class="k-locked"></i>還缺先備</li>
-    <li class="f-calc"><i class="k-field"></i>微積分</li><li class="f-base"><i class="k-field"></i>基礎</li><li class="f-linalg"><i class="k-field"></i>線性代數</li>
+    {% for f in fields %}<li class="f-{{ field_class.get(f, 'base') }}"><i class="k-field"></i>{{ f }}</li>{% endfor %}
+
   </ul>
 </header>
 <div class="map-layout">

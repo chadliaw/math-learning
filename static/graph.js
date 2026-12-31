@@ -40,9 +40,8 @@ export function el(tag, props = {}, ...children) {
 }
 export const articleLink = (slug, text = bySlug.get(slug).title) =>
   el("a", { href: `${root}articles/${slug}/`, textContent: text });
-export const FIELD_CLASS = { 基礎: "f-base", 微積分: "f-calc", 線性代數: "f-linalg" };
 export function card(slug) {
   const n = bySlug.get(slug);
-  return el("li", { className: FIELD_CLASS[n.field] ?? "f-base" },
+  return el("li", { className: `f-${n.css}` },
     el("span", { className: "field-name", textContent: n.field }), articleLink(slug), el("p", { textContent: n.summary }));
 }
