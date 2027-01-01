@@ -231,3 +231,29 @@ body:has(.map-page) header.site { max-width: 84rem; }
 .index-body { border-left: 2px solid var(--rule-strong); padding: .1rem 0 .1rem 1.1rem; margin: .2rem 0 1.2rem; }
 .index-page [hidden] { display: none; }
 @media (max-width: 45rem) { .index-article { grid-template-columns: minmax(0, 1fr); } }
+
+/* 專注模式與複習 */
+[hidden] { display: none !important; }
+nav { flex-wrap: wrap; justify-content: flex-end; gap: 0 1.25rem; }
+#due { color: var(--b); font-weight: 700; }
+#due-today { margin-bottom: 2.5rem; }
+.focus-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin: 1rem 0 0; font-size: .95rem; color: var(--muted); }
+.part:first-child > h2:first-child { margin-top: 0; }
+.gate { margin-top: 2.5rem; }
+.gate > .actions { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+.recall h2 { font-size: 1.5rem; margin: .2rem 0 1rem; }
+.recall h2:focus, .recall-answer:focus, #review h2:focus, .part h2:focus { outline: none; }
+.recall > .muted { margin: 0; font-size: .95rem; }
+.recall-note { display: block; font-size: .95rem; margin-bottom: 1rem; }
+.recall-note textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .9rem; font: inherit; font-size: 1.0625rem; color: inherit; background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 6px; resize: vertical; }
+.recall-answer .item { margin: 0 0 1.4rem; }
+.recall-ask { font-weight: 600; margin: 0 0 .6rem; }
+#review { min-height: 12rem; margin: 2rem 0 3rem; }
+.backup { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+.backup h2 { font-size: 1.15rem; margin: 0; }
+.backup label:focus-within { outline: 2px solid var(--a); outline-offset: 3px; }
+.brand { white-space: nowrap; }
+@media (max-width: 30rem) {
+  header.site { flex-wrap: wrap; gap: 0; }
+  nav { width: 100%; justify-content: space-between; gap: 0 .5rem; font-size: .95rem; }
+}

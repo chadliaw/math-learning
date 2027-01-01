@@ -474,6 +474,11 @@ def build() -> None:
     page("map/index.html", "map.html", map=layout_map(articles, order))
     page("theorems/index.html", "theorems.html", items=items, item_graph=[
         {"id": i.id, "name": i.name, "slug": i.slug, "deps": i.deps} for i in items.values()])
+    page("review/index.html", "review.html")
+    out["items.json"] = json.dumps({i.id: {  # 複習頁用；連結改成從 review/ 出發
+        "name": i.name, "label": i.label, "slug": i.slug,
+        "html": i.html.replace('href="../', 'href="../articles/').replace('href="#', f'href="../articles/{i.slug}/#')}
+        for i in items.values()}, ensure_ascii=False).encode()
     # 404 會在任意深度的網址出現，相對路徑不可靠，所以做成不依賴資源的單頁
     page("404.html", "404.html")
     for a in articles.values():

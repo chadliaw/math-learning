@@ -1,5 +1,7 @@
 import { loadKnown, saveKnown, stateOf, readyList, nextOf, prereqsOf, articleLink, card, el } from "./graph.js";
 import { questionView, typeset } from "./question.js";
+import { dueIds, bringForward } from "./review.js";
+import { focusMode } from "./focus.js";
 
 typeset();
 
@@ -12,6 +14,9 @@ function paintProgress() {
     if (known.size) (node.closest("svg") ? node : node.querySelector("a"))?.setAttribute("aria-description", LABEL[state]);
   }
   document.body.classList.toggle("has-progress", known.size > 0);
+  const due = dueIds().length, banner = document.querySelector("#due-today");
+  document.querySelector("#due").textContent = due ? ` ${due}` : "";
+  if (banner) { banner.hidden = !due; banner.querySelector("a").textContent = `複習 ${due} 項`; }
 }
 paintProgress();
 document.addEventListener("progress", paintProgress);
@@ -31,8 +36,16 @@ const article = document.querySelector("[data-article]");
 if (article) {
   const slug = article.dataset.article;
   const questions = JSON.parse(document.querySelector("#questions").textContent);
-  for (const slot of article.querySelectorAll("[data-question]"))
-    slot.replaceChildren(questionView(questions[slot.dataset.question]));
+  for (const slot of article.querySelectorAll("[data-question]")) {
+    const q = questions[slot.dataset.question];
+    const view = questionView(q, { onAnswer: (i) => {
+      const ids = [...article.querySelectorAll(".prose .item")].map((n) => n.id);
+      if (i === q.answer || !ids.length) return;
+      bringForward(ids);
+      if (!view.querySelector(".scheduled")) view.append(el("p", { className: "scheduled muted", textContent: "這篇的定義與定理已排進明天的複習。" }));
+    } });
+    slot.replaceChildren(view);
+  }
 
   const button = document.querySelector("#mark-known"), status = document.querySelector("#unlocked");
   const paint = () => {
@@ -55,6 +68,8 @@ if (article) {
     article.querySelector("header").append(el("p", { className: "missing" },
       "建議先讀：", ...missing.flatMap((s, i) => (i ? ["、", articleLink(s)] : [articleLink(s)]))));
 }
+
+if (article) focusMode(article);
 
 // 動畫：接近畫面才載入
 const watcher = new IntersectionObserver((entries) => {

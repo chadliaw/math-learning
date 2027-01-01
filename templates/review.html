@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}複習{% endblock %}
+{% block main_class %}test-page{% endblock %}
+{% block head %}<script type="module" src="{{ root }}static/review-page.js"></script>{% endblock %}
+{% block main %}
+<h1>複習</h1>
+<p>快忘記的時候再想起來，記得最牢。記得的內容會隔 3、7、21、60 天再問，忘了的隔天就問。</p>
+<div id="review"><noscript><p>複習需要啟用 JavaScript。</p></noscript></div>
+<section class="backup">
+  <h2>備份進度</h2>
+  <p>進度只存在這個瀏覽器。換裝置或清除瀏覽資料之前，先匯出成檔案。</p>
+  <div class="actions">
+    <button type="button" class="button quiet" id="export">匯出進度</button>
+    <label class="button quiet">匯入進度<input type="file" id="import" class="visually-hidden" accept="application/json,.json"></label>
+  </div>
+  <p id="backup-status" role="status"></p>
+</section>
+{% endblock %}

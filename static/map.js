@@ -40,7 +40,8 @@ svg.addEventListener("click", (e) => {
 
 const reset = document.querySelector("#reset");
 reset.addEventListener("click", () => {
-  if (!confirm("確定要清除所有學習進度嗎？這個動作無法復原。")) return;
+  if (!confirm("確定要清除所有學習進度與複習紀錄嗎？這個動作無法復原。")) return;
+  for (const key of ["math-review", "math-reading"]) localStorage.removeItem(key);
   saveKnown(new Set());
   select(selected);
 });
