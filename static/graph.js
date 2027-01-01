@@ -43,5 +43,5 @@ export const articleLink = (slug, text = bySlug.get(slug).title) =>
 export function card(slug) {
   const n = bySlug.get(slug);
   return el("li", { className: `f-${n.css}` },
-    el("span", { className: "field-name", textContent: n.field }), articleLink(slug), el("p", { textContent: n.summary }));
+    el("span", { className: "field-name", textContent: n.themes.join("・") }), articleLink(slug), el("p", { textContent: n.summary }));
 }

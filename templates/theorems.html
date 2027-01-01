@@ -17,10 +17,10 @@
   </fieldset>
   <p id="count" role="status">共 {{ items | length }} 項</p>
 </form>
-{% for f in fields %}
-<section class="f-{{ field_class.get(f, 'base') }}" data-group>
-  <h2>{{ f }}</h2>
-  {% for chapter, group in ordered | selectattr('field', 'eq', f) | groupby('chapter') %}
+{% for t, info in themes.items() %}
+<section class="f-{{ info.css }}" data-group>
+  <h2>{{ t }}</h2>
+  {% for chapter, group in ordered | selectattr('theme', 'eq', t) | groupby('chapter') %}
   <div class="index-chapter" data-group>
   {% if chapter %}<h3>{{ chapter }}</h3>{% endif %}
   {% for a in group if a.items %}

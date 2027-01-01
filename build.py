@@ -27,13 +27,20 @@ from mdit_py_plugins.dollarmath import dollarmath_plugin
 ROOT = Path(__file__).parent
 CONTENT, STATIC, TEMPLATES, DIST = (ROOT / d for d in ("content", "static", "templates", "dist"))
 
-# 領域 = content/ 底下的第一層資料夾。FIELDS 是首頁順序，MAP_COLUMN 是知識圖由左到右的欄位（可共用）。
-FIELDS = ["基礎數學", "函數基礎", "微積分", "線性代數", "抽象代數", "計算機科學", "複變分析", "調和分析",
-          "賽局與經濟"]
-MAP_COLUMN = {"微積分": 0, "函數基礎": 1, "線性代數": 2, "基礎數學": 3, "抽象代數": 3, "計算機科學": 4,
-              "複變分析": 0, "調和分析": 1, "賽局與經濟": 4}
-FIELD_CLASS = {"基礎數學": "logic", "函數基礎": "base", "微積分": "calc", "線性代數": "linalg",
-               "抽象代數": "algebra", "計算機科學": "cs", "複變分析": "complex", "調和分析": "harmonic", "賽局與經濟": "game"}
+# 主題 = content/ 底下的第一層資料夾，以真實世界的問題劃分，不以學科劃分。
+# 文章住在一個主題裡，frontmatter 的 tags 列出同時相關的其他主題。
+# 順序就是首頁順序；css 對應 style.css 的顏色；column 是知識圖由左到右的欄位（可共用）。
+THEMES = {
+    "推理與證明": {"css": "reason", "column": 0, "question": "怎麼確定一件事是真的？有沒有永遠無法確定的事？"},
+    "變化與累積": {"css": "change", "column": 1, "question": "它變得多快？一點一點加起來，總共是多少？"},
+    "資料與空間": {"css": "space", "column": 2, "question": "一大堆數字裡藏著什麼結構？怎麼找出最接近的答案？"},
+    "訊號與波動": {"css": "signal", "column": 3, "question": "聲音、影像與電波，怎麼拆開、壓縮，再還原？"},
+    "對稱與密碼": {"css": "symmetry", "column": 4, "question": "什麼東西怎麼變都不變？怎麼用它保護祕密？"},
+    "網路與演算法": {"css": "network", "column": 5, "question": "關係怎麼畫成圖？電腦多快能算完，又有什麼算不完？"},
+    "系統與長期": {"css": "system", "column": 6, "question": "同樣的規則一再重複，最後會走到哪裡？"},
+    "機率與風險": {"css": "risk", "column": 7, "question": "事情還沒發生，該怎麼判斷、怎麼準備、怎麼定價？"},
+    "決策與市場": {"css": "market", "column": 8, "question": "資源有限，別人也在做選擇，該怎麼辦？"},
+}
 # 有結構的區塊：> [!theorem] 名稱 … 最後一行「依據：[[文章#^id|名稱]]」，區塊後接 ^id
 ITEM_KINDS = {"definition": "定義", "theorem": "定理", "lemma": "引理", "corollary": "推論"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
@@ -69,9 +76,10 @@ class Item:
 class Article:
     title: str
     slug: str
-    field: str
+    themes: list[str]  # 第一個是所在資料夾，其餘來自 tags
+    subject: str  # 選填；課本裡的科目，只用來查找
     summary: str
-    chapter: str  # 選填；同領域的文章在首頁依此分組
+    chapter: str  # 選填；同主題的文章在首頁依此分組
     prereq_names: list[str]
     body: str
     path: Path
@@ -84,7 +92,11 @@ class Article:
 
     @property
     def css(self) -> str:
-        return FIELD_CLASS.get(self.field, "base")
+        return THEMES[self.theme]["css"]
+
+    @property
+    def theme(self) -> str:
+        return self.themes[0]
 
 
 # ---------- 讀取 ----------
@@ -104,6 +116,11 @@ def load_articles() -> dict[str, Article]:
             raise BuildError(f"{rel}：frontmatter 不是合法的 YAML\n{err}") from err
         if meta.get("draft"):
             continue
+        themes = [rel.parts[0], *(meta.get("tags") or [])]
+        if unknown := [t for t in themes if t not in THEMES]:
+            raise BuildError(f"{rel}：沒有「{unknown[0]}」這個主題，可用的有：{'、'.join(THEMES)}")
+        if len(set(themes)) < len(themes):
+            raise BuildError(f"{rel}：tags 重複，或列出了文章所在的主題")
         slug = str(meta.get("slug") or "")
         if not re.fullmatch(r"[a-z0-9-]+", slug):
             raise BuildError(f"{rel}：slug 必填，且只能用小寫英數與連字號")
@@ -116,7 +133,7 @@ def load_articles() -> dict[str, Article]:
                 raise BuildError(f'{rel}：prerequisites 要寫成 "[[文章名]]"（含引號），讀到的是 {raw!r}')
             prereqs.append(link[2].strip())
         articles[slug] = Article(
-            title=path.stem, slug=slug, field=rel.parts[0], summary=meta.get("summary") or "",
+            title=path.stem, slug=slug, themes=themes, subject=str(meta.get("subject") or ""), summary=meta.get("summary") or "",
             chapter=str(meta.get("chapter") or ""),
             prereq_names=prereqs, path=rel,
             body=re.sub(r"%%.*?%%", "", match[2].replace("\r\n", "\n"), flags=re.S),  # 去掉 Obsidian 註解
@@ -186,7 +203,7 @@ def layout_map(articles: dict[str, Article], order: list[str]) -> dict:
     level: dict = {}
     for s in order:
         level[s] = max((level[p] + 1 for p in articles[s].prereqs), default=0)
-    side = {s: MAP_COLUMN.get(articles[s].field, 1) for s in order}
+    side = {s: THEMES[articles[s].theme]["column"] for s in order}
     chains, links = {}, []
     for p, s in edges:
         chain = [p]
@@ -228,7 +245,7 @@ def layout_map(articles: dict[str, Article], order: list[str]) -> dict:
     x: dict = {}
     for row in rows:
         row.sort(key=lambda n: side[n])
-        x.update(spread(row, {n: (side[n] - 1) * 300 for n in row}))
+        x.update(spread(row, {n: side[n] * 300 for n in row}))
     for sweep in range(24):
         near = up if sweep % 2 == 0 else down
         for row in rows if near is up else reversed(rows):
@@ -462,9 +479,9 @@ def build() -> None:
 
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
-    fields = [f for f in FIELDS if any(a.field == f for a in articles.values())]
-    fields += sorted({a.field for a in articles.values()} - set(fields))
-    common = {"articles": articles, "order": order, "ordered": [articles[s] for s in order], "fields": fields, "field_class": FIELD_CLASS}
+    env.tests["contains"] = lambda seq, value: value in seq
+    themes = {t: info for t, info in THEMES.items() if any(t in a.themes for a in articles.values())}
+    common = {"articles": articles, "order": order, "ordered": [articles[s] for s in order], "themes": themes}
     out: dict[str, bytes] = {".nojekyll": b""}
 
     def page(path: str, template: str, **ctx) -> None:
@@ -490,7 +507,7 @@ def build() -> None:
 
     # order 為拓撲排序，前端的推薦路徑直接沿用
     out["graph.json"] = json.dumps(
-        [{"slug": s, "title": articles[s].title, "field": articles[s].field, "css": articles[s].css, "summary": articles[s].summary,
+        [{"slug": s, "title": articles[s].title, "themes": articles[s].themes, "css": articles[s].css, "summary": articles[s].summary,
           "prereqs": articles[s].prereqs} for s in order], ensure_ascii=False).encode()
     out["questions.json"] = json.dumps({s: articles[s].questions for s in order}, ensure_ascii=False).encode()
     for path in STATIC.rglob("*"):

@@ -8,9 +8,12 @@
   <p>箭頭由先備知識指向需要它的文章。點選一篇，查看抵達它的完整路徑。</p>
   <ul class="legend">
     <li><i class="k-known"></i>已學會</li><li><i class="k-ready"></i>可以開始讀</li><li><i class="k-locked"></i>還缺先備</li>
-    {% for f in fields %}<li class="f-{{ field_class.get(f, 'base') }}"><i class="k-field"></i>{{ f }}</li>{% endfor %}
-
   </ul>
+  <p>顏色是主要的主題，右上角的圓點是同時相關的主題。選一個主題，看它跨到哪些地方：</p>
+  <div class="themes" role="group" aria-label="依主題標示">
+    {% for t, info in themes.items() %}<button type="button" class="f-{{ info.css }}" data-theme="{{ t }}" aria-pressed="false"><i></i>{{ t }}</button>{% endfor %}
+
+  </div>
 </header>
 <div class="map-layout">
   <div class="map-scroll" tabindex="0" role="region" aria-label="知識圖，可捲動">
@@ -24,6 +27,8 @@
       <a class="node f-{{ a.css }}" data-slug="{{ n.slug }}" href="../articles/{{ n.slug }}/" transform="translate({{ n.x }} {{ n.y }})">
         <rect width="{{ map.w }}" height="{{ map.h }}" rx="6"/>
         <text x="{{ map.w / 2 }}" y="{{ map.h / 2 }}"{% if a.title | length > 8 %} textLength="{{ map.w - 14 }}" lengthAdjust="spacingAndGlyphs"{% endif %}>{{ a.title }}</text>
+        {% for t in a.themes[1:] %}<circle class="f-{{ themes[t].css }}" cx="{{ map.w - 9 - 12 * loop.index0 }}" cy="0" r="4.5"/>{% endfor %}
+
       </a>
       {% endfor %}
     </svg>

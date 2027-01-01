@@ -2,7 +2,7 @@
   --paper: #fcfdfe; --raised: #f1f5f9; --ink: #18212d; --muted: #586474;
   --rule: #dfe5ec; --rule-strong: #a9b4c1;
   --a: #2563b8; --b: #b9510b; --bad: #bd2f3c; --good: #1b7a43;
-  --calc: #2563b8; --linalg: #0c7265; --base: #6a5a2b; --algebra: #82409f; --logic: #a8325c; --cs: #b04a12; --complex: #4b4fb5; --harmonic: #3d7317; --game: #8a5a00; --on-field: #fff;
+  --change: #2563b8; --space: #0c7265; --signal: #006f8c; --symmetry: #82409f; --reason: #a8325c; --network: #b04a12; --system: #4b4fb5; --risk: #3d7317; --market: #8a5a00; --on-field: #fff;
   --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -10,18 +10,18 @@
     --paper: #12181f; --raised: #1b232d; --ink: #e4e9ef; --muted: #9ba8b7;
     --rule: #2a3440; --rule-strong: #566576;
     --a: #7eb0f5; --b: #f0a064; --bad: #f08a92; --good: #74cf97;
-    --calc: #7eb0f5; --linalg: #5fcbb9; --base: #d3bd7c; --algebra: #cf9fe8; --logic: #f29ab8; --cs: #f2a26b; --complex: #a9acf7; --harmonic: #9fd070; --game: #f0c94a; --on-field: #12181f;
+    --change: #7eb0f5; --space: #5fcbb9; --signal: #56cbe6; --symmetry: #cf9fe8; --reason: #f29ab8; --network: #f2a26b; --system: #a9acf7; --risk: #9fd070; --market: #f0c94a; --on-field: #12181f;
   }
 }
-.f-calc { --field: var(--calc); }
-.f-linalg { --field: var(--linalg); }
-.f-base { --field: var(--base); }
-.f-algebra { --field: var(--algebra); }
-.f-logic { --field: var(--logic); }
-.f-cs { --field: var(--cs); }
-.f-complex { --field: var(--complex); }
-.f-harmonic { --field: var(--harmonic); }
-.f-game { --field: var(--game); }
+.f-change { --field: var(--change); }
+.f-space { --field: var(--space); }
+.f-signal { --field: var(--signal); }
+.f-symmetry { --field: var(--symmetry); }
+.f-reason { --field: var(--reason); }
+.f-network { --field: var(--network); }
+.f-system { --field: var(--system); }
+.f-risk { --field: var(--risk); }
+.f-market { --field: var(--market); }
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
@@ -55,6 +55,8 @@ main { max-width: 72rem; margin: auto; padding: 1.5rem 1.25rem 5rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 button.link { background: none; border: 0; padding: .3rem 0; color: var(--a); text-decoration: underline; text-underline-offset: .2em; }
 .field-name { color: var(--field); font-size: .9rem; font-weight: 600; margin: 0; }
+.field-name a { text-decoration: none; }
+.field-name a + a::before { content: "・"; color: var(--muted); }
 
 /* 首頁 */
 .hero { padding: 2.5rem 0 3rem; }
@@ -67,6 +69,14 @@ button.link { background: none; border: 0; padding: .3rem 0; color: var(--a); te
 .cards p { margin: .3rem 0 0; font-size: .95rem; line-height: 1.7; }
 .fields { display: grid; gap: 3.5rem; }
 .field h3 { font-size: 1.35rem; color: var(--field); border-bottom: 2px solid; padding-bottom: .4rem; margin: 0; }
+.field .question { margin: .6rem 0 0; color: var(--muted); }
+.related { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; }
+.field .related li { padding: 0; border: 0; }
+.related li::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: var(--field); margin-right: .4em; }
+.subjects { margin-top: 3.5rem; }
+.subjects summary { cursor: pointer; font-weight: 600; }
+.subjects h3 { font-size: 1rem; margin: 1.4rem 0 0; }
+.subjects a { color: var(--ink); }
 .field h4 { margin: 1.6rem 0 0; font-size: .95rem; color: var(--muted); }
 .field ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0 2rem; }
 .field li { padding: .85rem 0; border-bottom: 1px solid var(--rule); }
@@ -127,6 +137,7 @@ aside p { margin: 0; }
 fieldset { border: 0; padding: 0; margin: 1.8rem 0; }
 legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 fieldset label { display: block; padding: .3rem 0; cursor: pointer; }
+fieldset label small { display: block; padding-left: 1.6rem; color: var(--muted); font-size: .88rem; line-height: 1.5; }
 input[type="radio"], input[type="range"] { accent-color: var(--a); }
 progress { width: 100%; height: 6px; display: block; margin-bottom: 1.8rem; appearance: none; border: 0; background: var(--rule); border-radius: 3px; overflow: hidden; }
 progress::-webkit-progress-bar { background: var(--rule); }
@@ -144,7 +155,11 @@ progress::-moz-progress-bar { background: var(--a); }
 .legend i { width: 22px; height: 14px; border-radius: 3px; border: 2px solid var(--muted); }
 .legend .k-known { background: var(--muted); }
 .legend .k-locked { border: 1px dashed var(--rule-strong); }
-.legend .k-field { background: var(--field); border-color: var(--field); width: 14px; border-radius: 50%; }
+.themes { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 1.4rem; }
+.themes button { font: inherit; font-size: .92rem; color: var(--ink); background: none; border: 1px solid var(--rule-strong); border-radius: 6px; padding: .2rem .7rem; cursor: pointer; }
+.themes i { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--field); margin-right: .45em; }
+.themes button[aria-pressed="true"] { background: var(--field); border-color: var(--field); color: var(--on-field); }
+.themes button[aria-pressed="true"] i { background: var(--on-field); }
 .map-page { max-width: 84rem; }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 2rem; align-items: start; }
 .map-scroll { overflow-x: auto; }
@@ -154,6 +169,7 @@ progress::-moz-progress-bar { background: var(--a); }
 #arrow-on path { fill: var(--ink); }
 .node rect { fill: var(--paper); stroke: var(--field); stroke-width: 2; }
 .node text { font-size: 16px; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+.node circle { fill: var(--field); stroke: var(--paper); stroke-width: 1.5; }
 .node:hover rect { fill: var(--raised); }
 .node[data-state="known"] rect { fill: var(--field); }
 .node[data-state="known"] text { fill: var(--on-field); }

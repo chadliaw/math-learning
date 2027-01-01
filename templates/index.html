@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}從邏輯到現代科技的數學自學{% endblock %}
+{% block title %}從真實世界的問題自學數學{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block main %}
 <section class="hero">
-  <h1>從你會的地方，<br>接著學下一塊數學。</h1>
-  <p>從基本邏輯、微積分、線性代數、抽象代數、計算機科學到複變分析、調和分析與賽局理論，每篇文章都標明需要哪些先備知識。先做一份測驗，找出你現在的位置，再沿著先備關係往前走。</p>
+  <h1>從真實世界的問題，<br>學會背後的數學。</h1>
+  <p>現實中的問題不分科目：替選擇權定價會用到熱的擴散，搜尋引擎的排名是一個特徵向量。這裡依問題分成九個主題，一篇文章可以同時屬於好幾個。先做一份測驗，找出你現在的位置，再沿著先備關係往前走。</p>
   <p class="actions">
     <a class="button" href="test/">測測我的程度</a>
     <a class="button quiet" href="map/">看知識圖</a>
@@ -21,10 +21,11 @@
 <section id="articles">
   <h2 class="visually-hidden">所有文章</h2>
   <div class="fields">
-  {% for f in fields %}
-    <div class="field f-{{ field_class.get(f, 'base') }}">
-      <h3>{{ f }}</h3>
-      {% for chapter, items in ordered | selectattr('field', 'eq', f) | groupby('chapter') %}
+  {% for t, info in themes.items() %}
+    <div class="field f-{{ info.css }}" id="{{ info.css }}">
+      <h3>{{ t }}</h3>
+      <p class="question">{{ info.question }}</p>
+      {% for chapter, items in ordered | selectattr('theme', 'eq', t) | groupby('chapter') %}
       {% if chapter %}<h4>{{ chapter }}</h4>{% endif %}
       <ol>
       {% for a in items %}
@@ -32,8 +33,28 @@
       {% endfor %}
       </ol>
       {% endfor %}
+      {% set related = ordered | selectattr('themes', 'contains', t) | rejectattr('theme', 'eq', t) | list %}
+      {% if related %}
+      <h4>分在別的主題，也回答這個問題</h4>
+      <ul class="related">
+      {% for a in related %}
+        <li class="f-{{ a.css }}" data-slug="{{ a.slug }}"><a href="articles/{{ a.slug }}/">{{ a.title }}</a></li>
+      {% endfor %}
+      </ul>
+      {% endif %}
     </div>
   {% endfor %}
   </div>
+  <details class="subjects">
+    <summary>用課本的科目找文章</summary>
+    {% for subject, items in ordered | selectattr('subject') | groupby('subject') %}
+    <h3>{{ subject }}</h3>
+    <ul class="related">
+    {% for a in items %}
+      <li class="f-{{ a.css }}" data-slug="{{ a.slug }}"><a href="articles/{{ a.slug }}/">{{ a.title }}</a></li>
+    {% endfor %}
+    </ul>
+    {% endfor %}
+  </details>
 </section>
 {% endblock %}

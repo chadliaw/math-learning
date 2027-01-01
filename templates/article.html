@@ -8,7 +8,7 @@
 {% endmacro %}
 <article data-article="{{ a.slug }}">
   <header>
-    <p class="field-name">{{ a.field }}</p>
+    <p class="field-name">{% for t in a.themes %}<a class="f-{{ themes[t].css }}" href="{{ root }}#{{ themes[t].css }}">{{ t }}</a>{% endfor %}</p>
     <h1>{{ a.title }}</h1>
     <p class="summary">{{ a.summary }}</p>
   </header>

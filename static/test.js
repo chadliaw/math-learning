@@ -8,9 +8,9 @@ const questions = await fetch(`${root}questions.json`).then((r) => r.json());
 document.querySelector("#scope").addEventListener("submit", (e) => {
   e.preventDefault();
   const goal = new FormData(e.target).get("scope");
-  // 目標領域的文章，加上它們的所有先備
+  // 目標主題的文章（包含分在別的主題、但同時相關的），加上它們的所有先備
   const wanted = new Set();
-  for (const n of graph) if (!goal || n.field === goal) [n.slug, ...ancestors(n.slug)].forEach((s) => wanted.add(s));
+  for (const n of graph) if (!goal || n.themes.includes(goal)) [n.slug, ...ancestors(n.slug)].forEach((s) => wanted.add(s));
   const scope = graph.map((n) => n.slug).filter((s) => wanted.has(s));
   ask(createDiagnosis({ scope, ancestors, descendants, questions }), scope);
 });

@@ -1,6 +1,6 @@
 import { Plane, Controls, readout } from "./_kit.js";
 
-const COLORS = ["--a", "--b", "--good", "--bad", "--linalg", "--algebra"];
+const COLORS = ["--a", "--b", "--good", "--bad", "--space", "--symmetry"];
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
 // Z_n 的循環子群 <k>；show: cosets 時以顏色標出它的陪集
