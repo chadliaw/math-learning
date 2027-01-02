@@ -84,6 +84,11 @@ button.link { background: none; border: 0; padding: .3rem 0; color: var(--a); te
 .field li p { margin: .1rem 0 0; font-size: .92rem; line-height: 1.65; color: var(--muted); }
 .has-progress li[data-state="known"] > a::after { content: "✓"; color: var(--good); margin-left: .4rem; display: inline-block; }
 
+/* 課綱 */
+.course { max-width: 46rem; }
+.course .prose > ul:not(.related) { padding-left: 1.2rem; }
+#course-progress { margin: .6rem 0 0; }
+
 /* 文章 */
 .reading { display: grid; grid-template-columns: minmax(0, 42rem) 14rem; gap: 4rem; justify-content: center; }
 article > header { border-bottom: 1px solid var(--rule); padding-bottom: 1.2rem; margin-bottom: 1.8rem; }

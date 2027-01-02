@@ -57,6 +57,13 @@ Obsidian 的圖譜也讀得到 `prerequisites`，但箭頭由「寫連結的筆�
 
 依據只能是同篇前面的項目，或先備文章裡的項目，否則建置失敗。這保證不會循環論證，也會抓出漏列的先備文章。
 
+### 課綱對照頁
+
+`content/` 根目錄的筆記，frontmatter 寫上 `course: 網址名稱` 與 `summary:`，就會發佈成 `courses/網址名稱/`，並出現在首頁的「跟著課綱讀」。現有的例子是 `content/工程數學.md`。
+
+- 清單項目以 `[[文章]]` 開頭時，會顯示是否學會，並計入整門課的進度。同一篇只能列一次
+- 課綱沒有列出、但文章需要的先備，會自動整理在頁尾
+
 ### 新增動畫
 
 建立 `static/anim/<名稱>.js`，`export default function (stage, params)`，繪圖與控制項用 `_kit.js`。文章裡寫 `name: <名稱>` 與 `caption:`，其他欄位會傳入 `params`。

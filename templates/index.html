@@ -18,6 +18,16 @@
   <h2>接著讀</h2>
   <ul class="cards"></ul>
 </section>
+{% if courses %}
+<section class="courses">
+  <h2>跟著課綱讀</h2>
+  <ul class="cards">
+  {% for c in courses %}
+    <li><a href="courses/{{ c.slug }}/">{{ c.title }}</a><p>{{ c.summary }}</p></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
 <section id="articles">
   <h2 class="visually-hidden">所有文章</h2>
   <div class="fields">

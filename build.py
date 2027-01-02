@@ -100,7 +100,45 @@ class Article:
         return self.themes[0]
 
 
+@dataclass
+class Course:
+    """課綱對照頁：vault 根目錄裡，frontmatter 有 course 的筆記。"""
+    title: str
+    slug: str
+    summary: str
+    path: Path
+    body: str
+    slugs: list[str] = field(default_factory=list)  # 清單項目開頭連到的文章，依出現順序
+    html: str = ""
+
+
 # ---------- 讀取 ----------
+
+def split_note(path: Path) -> tuple[dict, str]:
+    """把一篇筆記拆成 frontmatter 與內文。"""
+    rel = path.relative_to(CONTENT)
+    match = re.match(r"---\r?\n(.*?)\r?\n---\r?\n(.*)", path.read_text("utf-8-sig"), re.S)
+    if not match:
+        raise BuildError(f"{rel}：缺少 frontmatter")
+    try:
+        meta = yaml.safe_load(match[1]) or {}
+    except yaml.YAMLError as err:
+        raise BuildError(f"{rel}：frontmatter 不是合法的 YAML\n{err}") from err
+    return meta, re.sub(r"%%.*?%%", "", match[2].replace("\r\n", "\n"), flags=re.S)  # 去掉 Obsidian 註解
+
+
+def load_courses() -> list[Course]:
+    courses = []
+    for path in sorted(CONTENT.glob("*.md")):
+        if not path.read_text("utf-8-sig").startswith("---"):
+            continue
+        meta, body = split_note(path)
+        if slug := str(meta.get("course") or ""):
+            if not re.fullmatch(r"[a-z0-9-]+", slug) or slug in {c.slug for c in courses}:
+                raise BuildError(f"{path.name}：course 只能用小寫英數與連字號，而且不可重複")
+            courses.append(Course(path.stem, slug, meta.get("summary") or "", path.relative_to(CONTENT), body))
+    return courses
+
 
 def load_articles() -> dict[str, Article]:
     articles: dict[str, Article] = {}
@@ -108,13 +146,7 @@ def load_articles() -> dict[str, Article]:
         rel = path.relative_to(CONTENT)
         if any(part.startswith(".") for part in rel.parts) or len(rel.parts) < 2:
             continue  # vault 根目錄的筆記（說明、模板）不發佈
-        match = re.match(r"---\r?\n(.*?)\r?\n---\r?\n(.*)", path.read_text("utf-8-sig"), re.S)
-        if not match:
-            raise BuildError(f"{rel}：缺少 frontmatter")
-        try:
-            meta = yaml.safe_load(match[1]) or {}
-        except yaml.YAMLError as err:
-            raise BuildError(f"{rel}：frontmatter 不是合法的 YAML\n{err}") from err
+        meta, body = split_note(path)
         if meta.get("draft"):
             continue
         themes = [rel.parts[0], *(meta.get("tags") or [])]
@@ -133,8 +165,8 @@ def load_articles() -> dict[str, Article]:
             if not link:
                 raise BuildError(f'{rel}：prerequisites 要寫成 "[[文章名]]"（含引號），讀到的是 {raw!r}')
             prereqs.append(link[2].strip())
-        # 去掉 Obsidian 註解；「參考資料」必須是最後一節，另外放在頁尾
-        body, _, references = re.sub(r"%%.*?%%", "", match[2].replace("\r\n", "\n"), flags=re.S).partition("\n## 參考資料\n")
+        # 「參考資料」必須是最後一節，另外放在頁尾
+        body, _, references = body.partition("\n## 參考資料\n")
         if re.search(r"^## |^> \[!", references, re.M):
             raise BuildError(f"{rel}：「## 參考資料」要放在文章的最後")
         articles[slug] = Article(
@@ -474,6 +506,18 @@ class Renderer:
             print(f"  提示：{article.title} 沒有測驗題，程度測驗無法直接判斷這篇")
 
 
+    def render_course(self, course: Course) -> None:
+        self.current = Article(course.title, "", [], "", "", "", [], course.body, course.path)
+        page = self.md.render(course.body).replace('href="../', 'href="../../articles/')
+
+        def entry(m: re.Match) -> str:
+            course.slugs.append(m[2])
+            return f'<li data-slug="{m[2]}">{m[1]}'
+        course.html = re.sub(r'<li>(<a class="wikilink" href="../../articles/([a-z0-9-]+)/">)', entry, page)
+        if repeated := {s for s in course.slugs if course.slugs.count(s) > 1}:
+            self.fail(f"[[{self.articles[repeated.pop()].title}]] 在課綱裡列了兩次")
+
+
 # ---------- 輸出 ----------
 
 def build() -> None:
@@ -484,12 +528,15 @@ def build() -> None:
     renderer = Renderer(articles, names, items)
     for slug in order:
         renderer.render(articles[slug])
+    courses = load_courses()
+    for c in courses:
+        renderer.render_course(c)
 
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
     env.tests["contains"] = lambda seq, value: value in seq
     themes = {t: info for t, info in THEMES.items() if any(t in a.themes for a in articles.values())}
-    common = {"articles": articles, "order": order, "ordered": [articles[s] for s in order], "themes": themes}
+    common = {"articles": articles, "order": order, "ordered": [articles[s] for s in order], "themes": themes, "courses": courses}
     out: dict[str, bytes] = {".nojekyll": b""}
 
     def page(path: str, template: str, **ctx) -> None:
@@ -502,6 +549,10 @@ def build() -> None:
     page("theorems/index.html", "theorems.html", items=items, item_graph=[
         {"id": i.id, "name": i.name, "slug": i.slug, "deps": i.deps} for i in items.values()])
     page("review/index.html", "review.html")
+    anc = ancestors(articles, order)
+    for c in courses:
+        needed = set().union(*(anc[s] for s in c.slugs)) - set(c.slugs)
+        page(f"courses/{c.slug}/index.html", "course.html", c=c, outside=[s for s in order if s in needed])
     out["items.json"] = json.dumps({i.id: {  # 複習頁用；連結改成從 review/ 出發
         "name": i.name, "label": i.label, "slug": i.slug,
         "html": i.html.replace('href="../', 'href="../articles/').replace('href="#', f'href="../articles/{i.slug}/#')}

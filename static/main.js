@@ -31,6 +31,15 @@ if (next) {
   next.querySelector("ul").replaceChildren(...list.map(card));
 }
 
+// 課綱頁：進度與下一篇
+const courseProgress = document.querySelector("#course-progress");
+if (courseProgress) {
+  const slugs = [...document.querySelectorAll(".prose li[data-slug]:not(.related li)")].map((n) => n.dataset.slug);
+  const known = loadKnown(), done = slugs.filter((s) => known.has(s)).length;
+  const upcoming = slugs.find((s) => !known.has(s));
+  courseProgress.replaceChildren(`共 ${slugs.length} 篇，已學會 ${done} 篇。`, ...(upcoming ? [done ? "接著讀：" : "從這裡開始：", articleLink(upcoming)] : ["全部完成了。"]));
+}
+
 // 文章頁
 const article = document.querySelector("[data-article]");
 if (article) {

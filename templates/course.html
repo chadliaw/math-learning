@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ c.title }}{% endblock %}
+{% block description %}{{ c.summary }}{% endblock %}
+{% block main_class %}course{% endblock %}
+{% block main %}
+<article>
+  <header>
+    <h1>{{ c.title }}</h1>
+    <p class="summary">{{ c.summary }}</p>
+    <p id="course-progress" role="status"></p>
+  </header>
+  <div class="prose">
+{{ c.html | safe }}
+  {% if outside %}
+  <h2 id="先備">課綱沒有列出的先備</h2>
+  <p>以上文章還會用到下面這些，大多是微積分與複數。已經熟悉的可以跳過。</p>
+  <ul class="related">
+  {% for s in outside %}
+    <li class="f-{{ articles[s].css }}" data-slug="{{ s }}"><a href="../../articles/{{ s }}/">{{ articles[s].title }}</a></li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+  </div>
+</article>
+{% endblock %}
