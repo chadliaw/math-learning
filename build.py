@@ -40,6 +40,7 @@ THEMES = {
     "系統與長期": {"css": "system", "column": 6, "question": "同樣的規則一再重複，最後會走到哪裡？"},
     "機率與風險": {"css": "risk", "column": 7, "question": "事情還沒發生，該怎麼判斷、怎麼準備、怎麼定價？"},
     "決策與市場": {"css": "market", "column": 8, "question": "資源有限，別人也在做選擇，該怎麼辦？"},
+    "人群與社會": {"css": "crowd", "column": 9, "question": "每個人只做自己的小決定，整個社會為什麼變成這樣？"},
 }
 # 有結構的區塊：> [!theorem] 名稱 … 最後一行「依據：[[文章#^id|名稱]]」，區塊後接 ^id
 ITEM_KINDS = {"definition": "定義", "theorem": "定理", "lemma": "引理", "corollary": "推論"}
