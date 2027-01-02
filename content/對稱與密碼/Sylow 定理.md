@@ -100,3 +100,15 @@ $6 = 2 \cdot 3$。Sylow $3$-子群只有 $A_3$，$n_3 = 1$。Sylow $2$-子群有
 >
 > > [!success]- 解析
 > > $n_5$ 整除 $7$ 且除以 $5$ 餘 $1$，只能是 $1$（$7$ 除以 $5$ 餘 $2$）。$n_7$ 整除 $5$ 且除以 $7$ 餘 $1$，也是 $1$。與 $15$ 階的論證相同，得 $G \cong \mathbb Z_{35}$。
+
+## 參考資料
+
+**維基百科**
+
+- [Sylow theorems](https://en.wikipedia.org/wiki/Sylow_theorems)（[中文：西羅定理](https://zh.wikipedia.org/zh-tw/西羅定理)）
+- [Cauchy's theorem (group theory)](https://en.wikipedia.org/wiki/Cauchy's_theorem_%28group_theory%29)（[中文：柯西定理 (群論)](https://zh.wikipedia.org/zh-tw/柯西定理_%28群論%29)）
+
+**文獻與教科書**
+
+- J. B. Fraleigh（2003）。*A First Course in Abstract Algebra*，§36。第 7 版，Addison-Wesley，ISBN 978-0-201-76390-4。
+- [Sylow theorems](https://encyclopediaofmath.org/wiki/Sylow_theorems)。*Encyclopedia of Mathematics*。

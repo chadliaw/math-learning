@@ -19,6 +19,10 @@
   <footer>
     <button type="button" class="button" id="mark-known" aria-pressed="false">我學會了</button>
     <p id="unlocked" role="status"></p>
+    {% if a.references %}<section class="references" aria-labelledby="參考資料">
+      <h2 id="參考資料">參考資料</h2>
+{{ a.references | safe }}
+    </section>{% endif %}
   </footer>
 </article>
 <aside aria-label="這篇在知識圖中的位置">

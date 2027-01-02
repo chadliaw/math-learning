@@ -114,3 +114,18 @@ prerequisites:
 >
 > > [!success]- 解析
 > > 獨立集的補集是頂點覆蓋，所以最小覆蓋是 $10 - 6 = 4$。
+
+## 參考資料
+
+**維基百科**
+
+- [NP-completeness](https://en.wikipedia.org/wiki/NP-completeness)（[中文：NP完全](https://zh.wikipedia.org/zh-tw/NP完全)）
+- [Polynomial-time reduction](https://en.wikipedia.org/wiki/Polynomial-time_reduction)（[中文：多項式時間歸約](https://zh.wikipedia.org/zh-tw/多项式时间归约)）
+- [NP-hardness](https://en.wikipedia.org/wiki/NP-hardness)（[中文：NP困難](https://zh.wikipedia.org/zh-tw/NP困难)）
+- [Clique problem](https://en.wikipedia.org/wiki/Clique_problem)（[中文：分團問題](https://zh.wikipedia.org/zh-tw/分團問題)）
+- [Vertex cover](https://en.wikipedia.org/wiki/Vertex_cover)
+
+**文獻與教科書**
+
+- R. M. Karp（1972）。[Reducibility among Combinatorial Problems](https://doi.org/10.1007/978-1-4684-2001-2_9)。*Complexity of Computer Computations*，85–103。
+- T. H. Cormen、C. E. Leiserson、R. L. Rivest、C. Stein（2022）。*Introduction to Algorithms*，第 34 章。第 4 版，MIT Press，ISBN 978-0-262-04630-5。

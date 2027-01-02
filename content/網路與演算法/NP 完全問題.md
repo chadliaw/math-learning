@@ -144,3 +144,20 @@ prerequisites:
 >
 > > [!success]- 解析
 > > 這是中國郵差問題：找出奇數度數的頂點，用最短路徑與最小權重匹配配對，再走歐拉迴路，全部都在多項式時間內。
+
+## 參考資料
+
+**維基百科**
+
+- [NP-completeness](https://en.wikipedia.org/wiki/NP-completeness)（[中文：NP完全](https://zh.wikipedia.org/zh-tw/NP完全)）
+- [Karp's 21 NP-complete problems](https://en.wikipedia.org/wiki/Karp's_21_NP-complete_problems)（[中文：卡普的二十一個NP-完全問題](https://zh.wikipedia.org/zh-tw/卡普的二十一個NP-完全問題)）
+- [Graph coloring](https://en.wikipedia.org/wiki/Graph_coloring)（[中文：圖著色問題](https://zh.wikipedia.org/zh-tw/图着色问题)）
+- [Subset sum problem](https://en.wikipedia.org/wiki/Subset_sum_problem)（[中文：子集和問題](https://zh.wikipedia.org/zh-tw/子集和問題)）
+- [Hamiltonian path problem](https://en.wikipedia.org/wiki/Hamiltonian_path_problem)（[中文：哈密頓路徑問題](https://zh.wikipedia.org/zh-tw/哈密顿路径问题)）
+- [Travelling salesman problem](https://en.wikipedia.org/wiki/Travelling_salesman_problem)（[中文：旅行推銷員問題](https://zh.wikipedia.org/zh-tw/旅行推销员问题)）
+
+**文獻與教科書**
+
+- R. M. Karp（1972）。[Reducibility among Combinatorial Problems](https://doi.org/10.1007/978-1-4684-2001-2_9)。*Complexity of Computer Computations*，85–103。
+- T. H. Cormen、C. E. Leiserson、R. L. Rivest、C. Stein（2022）。*Introduction to Algorithms*，第 34 章。第 4 版，MIT Press，ISBN 978-0-262-04630-5。
+- M. Sipser（2013）。*Introduction to the Theory of Computation*，第 7 章。第 3 版，Cengage，ISBN 978-1-133-18779-0。

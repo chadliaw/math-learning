@@ -124,3 +124,21 @@ $2019$ 年對複雜度研究者的調查中，約 $88\%$ 相信 $\text P \ne \te
 >
 > > [!success]- 解析
 > > $12$ 個站點用動態規劃約需要 $12^2 \cdot 2^{12} \approx 59$ 萬步，瞬間完成。NP 完全描述的是規模變大時的行為。
+
+## 參考資料
+
+**維基百科**
+
+- [P versus NP problem](https://en.wikipedia.org/wiki/P_versus_NP_problem)（[中文：P/NP問題](https://zh.wikipedia.org/zh-tw/P/NP问题)）
+- [One-way function](https://en.wikipedia.org/wiki/One-way_function)（[中文：單向函數](https://zh.wikipedia.org/zh-tw/單向函數)）
+- [NP-intermediate](https://en.wikipedia.org/wiki/NP-intermediate)
+- [Natural proof](https://en.wikipedia.org/wiki/Natural_proof)
+
+**文獻與教科書**
+
+- Clay Mathematics Institute。[P vs NP](https://www.claymath.org/millennium/p-vs-np/)。
+- R. E. Ladner（1975）。[On the Structure of Polynomial Time Reducibility](https://doi.org/10.1145/321864.321877)。*Journal of the ACM* 22(1)，155–171。
+- T. Baker、J. Gill、R. Solovay（1975）。[Relativizations of the P =? NP Question](https://doi.org/10.1137/0204037)。*SIAM Journal on Computing* 4(4)，431–442。
+- A. A. Razborov、S. Rudich（1997）。[Natural Proofs](https://doi.org/10.1006/jcss.1997.1494)。*Journal of Computer and System Sciences* 55(1)，24–35。
+- S. Aaronson、A. Wigderson（2009）。[Algebrization](https://doi.org/10.1145/1490270.1490272)。*ACM Transactions on Computation Theory* 1(1)，1–54。
+- W. I. Gasarch（2019）。[Guest Column: The Third P=?NP Poll](https://doi.org/10.1145/3319627.3319636)。*ACM SIGACT News* 50(1)，38–59。

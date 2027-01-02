@@ -83,6 +83,7 @@ class Article:
     prereq_names: list[str]
     body: str
     path: Path
+    references: str = ""  # 「## 參考資料」之後的內容，轉換後放在頁尾
     prereqs: list[str] = field(default_factory=list)  # slugs
     next: list[str] = field(default_factory=list)
     mentions: set[str] = field(default_factory=set)
@@ -132,11 +133,15 @@ def load_articles() -> dict[str, Article]:
             if not link:
                 raise BuildError(f'{rel}：prerequisites 要寫成 "[[文章名]]"（含引號），讀到的是 {raw!r}')
             prereqs.append(link[2].strip())
+        # 去掉 Obsidian 註解；「參考資料」必須是最後一節，另外放在頁尾
+        body, _, references = re.sub(r"%%.*?%%", "", match[2].replace("\r\n", "\n"), flags=re.S).partition("\n## 參考資料\n")
+        if re.search(r"^## |^> \[!", references, re.M):
+            raise BuildError(f"{rel}：「## 參考資料」要放在文章的最後")
         articles[slug] = Article(
             title=path.stem, slug=slug, themes=themes, subject=str(meta.get("subject") or ""), summary=meta.get("summary") or "",
             chapter=str(meta.get("chapter") or ""),
             prereq_names=prereqs, path=rel,
-            body=re.sub(r"%%.*?%%", "", match[2].replace("\r\n", "\n"), flags=re.S),  # 去掉 Obsidian 註解
+            body=body, references=references,
         )
     if not articles:
         raise BuildError("content/ 裡沒有文章")
@@ -462,6 +467,9 @@ class Renderer:
         body = ITEM.sub(lambda m: self._item(self.items[m[4]]), article.body)
         body = re.sub(r"^> \[!quiz\].*\n(?:>.*(?:\n|\Z))*", lambda m: self._question(m[0]), body, flags=re.M)
         article.html = re.sub(r"<!--item:(\d+)-->", lambda m: self.blocks[int(m[1])], self.md.render(body))
+        article.references = self.md.render(article.references)
+        if not article.references:
+            print(f"  提示：{article.title} 沒有參考資料")
         if not article.questions:
             print(f"  提示：{article.title} 沒有測驗題，程度測驗無法直接判斷這篇")
 

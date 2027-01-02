@@ -122,3 +122,20 @@ prerequisites:
 >
 > > [!success]- 解析
 > > 由時間階層定理。其他三句都還沒有人能證明或否定。
+
+## 參考資料
+
+**維基百科**
+
+- [P versus NP problem](https://en.wikipedia.org/wiki/P_versus_NP_problem)（[中文：P/NP問題](https://zh.wikipedia.org/zh-tw/P/NP问题)）
+- [P (complexity)](https://en.wikipedia.org/wiki/P_%28complexity%29)（[中文：P (複雜度)](https://zh.wikipedia.org/zh-tw/P_%28複雜度%29)）
+- [NP (complexity)](https://en.wikipedia.org/wiki/NP_%28complexity%29)（[中文：NP (複雜度)](https://zh.wikipedia.org/zh-tw/NP_%28複雜度%29)）
+- [Co-NP](https://en.wikipedia.org/wiki/Co-NP)（[中文：反NP](https://zh.wikipedia.org/zh-tw/反NP)）
+- [Time hierarchy theorem](https://en.wikipedia.org/wiki/Time_hierarchy_theorem)（[中文：時間階層定理](https://zh.wikipedia.org/zh-tw/時間階層定理)）
+- [Millennium Prize Problems](https://en.wikipedia.org/wiki/Millennium_Prize_Problems)（[中文：千禧年大獎難題](https://zh.wikipedia.org/zh-tw/千禧年大獎難題)）
+
+**文獻與教科書**
+
+- Clay Mathematics Institute。[P vs NP](https://www.claymath.org/millennium/p-vs-np/)。
+- M. Agrawal、N. Kayal、N. Saxena（2004）。[PRIMES is in P](https://doi.org/10.4007/annals.2004.160.781)。*Annals of Mathematics* 160(2)，781–793。
+- M. Sipser（2013）。*Introduction to the Theory of Computation*，第 7 章。第 3 版，Cengage，ISBN 978-1-133-18779-0。

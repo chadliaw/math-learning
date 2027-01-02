@@ -88,3 +88,17 @@ prerequisites:
 >
 > > [!success]- 解析
 > > $2\% + 0.5 \times 6\% = 5\%$。
+
+## 參考資料
+
+**維基百科**
+
+- [Capital asset pricing model](https://en.wikipedia.org/wiki/Capital_asset_pricing_model)（[中文：資本資產定價模型](https://zh.wikipedia.org/zh-tw/资本资产定价模型)）
+- [Beta (finance)](https://en.wikipedia.org/wiki/Beta_%28finance%29)（[中文：Beta係數](https://zh.wikipedia.org/zh-tw/Beta系数)）
+- [Systematic risk](https://en.wikipedia.org/wiki/Systematic_risk)
+- [Alpha (finance)](https://en.wikipedia.org/wiki/Alpha_%28finance%29)
+
+**文獻與教科書**
+
+- W. F. Sharpe（1964）。[Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk](https://doi.org/10.1111/j.1540-6261.1964.tb02865.x)。*The Journal of Finance* 19(3)，425–442。
+- E. F. Fama、K. R. French（2004）。[The Capital Asset Pricing Model: Theory and Evidence](https://doi.org/10.1257/0895330042162430)。*Journal of Economic Perspectives* 18(3)，25–46。

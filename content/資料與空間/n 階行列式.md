@@ -139,3 +139,16 @@ prerequisites:
 >
 > > [!success]- 解析
 > > $R_2 - R_1 = (3,3,3)$、$R_3 - R_2 = (3,3,3)$。用第三型運算能得到兩個相同的列，所以行列式是 $0$。
+
+## 參考資料
+
+**維基百科**
+
+- [Determinant](https://en.wikipedia.org/wiki/Determinant)（[中文：行列式](https://zh.wikipedia.org/zh-tw/行列式)）
+- [Laplace expansion](https://en.wikipedia.org/wiki/Laplace_expansion)（[中文：拉普拉斯展開](https://zh.wikipedia.org/zh-tw/拉普拉斯展开)）
+- [Minor (linear algebra)](https://en.wikipedia.org/wiki/Minor_%28linear_algebra%29)（[中文：子式和餘子式](https://zh.wikipedia.org/zh-tw/子式和余子式)）
+
+**文獻與教科書**
+
+- S. H. Friedberg、A. J. Insel、L. E. Spence（2019）。[Linear Algebra](https://www.pearson.com/en-us/subject-catalog/p/linear-algebra/P200000006185/9780134876979)，§4.2。第 5 版，Pearson。
+- D. Margalit、J. Rabinoff。[Cofactor Expansions](https://textbooks.math.gatech.edu/ila/determinants-cofactors.html)。*Interactive Linear Algebra*，Georgia Tech，免費線上教科書。

@@ -85,3 +85,14 @@ $$
 >
 > > [!success]- 解析
 > > $d^{10} = 2^{-10} = \frac1{1024}$。$d$ 越小收斂越快，但連結結構的影響也越小。
+
+## 參考資料
+
+**維基百科**
+
+- [PageRank](https://en.wikipedia.org/wiki/PageRank)（[中文：PageRank](https://zh.wikipedia.org/zh-tw/PageRank)）
+
+**文獻與教科書**
+
+- S. Brin、L. Page（1998）。[The anatomy of a large-scale hypertextual Web search engine](https://doi.org/10.1016/S0169-7552%2898%2900110-X)。*Computer Networks and ISDN Systems* 30(1-7)，107–117。
+- K. Bryan、T. Leise（2006）。[The \$25,000,000,000 Eigenvector: The Linear Algebra behind Google](https://doi.org/10.1137/050623280)。*SIAM Review* 48(3)，569–581。

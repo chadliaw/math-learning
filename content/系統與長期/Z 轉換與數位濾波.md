@@ -118,3 +118,16 @@ prerequisites:
 >
 > > [!success]- 解析
 > > $H(z) = \frac12(1 + z^{-1})$，在 $z = -1$ 為 $0$。一正一負交替的訊號，相鄰兩點的平均是 $0$，所以它是低通濾波器。
+
+## 參考資料
+
+**維基百科**
+
+- [Z-transform](https://en.wikipedia.org/wiki/Z-transform)（[中文：Z轉換](https://zh.wikipedia.org/zh-tw/Z轉換)）
+- [Digital filter](https://en.wikipedia.org/wiki/Digital_filter)（[中文：數字濾波器](https://zh.wikipedia.org/zh-tw/数字滤波器)）
+- [Infinite impulse response](https://en.wikipedia.org/wiki/Infinite_impulse_response)（[中文：無限衝激響應](https://zh.wikipedia.org/zh-tw/无限冲激响应)）
+- [Frequency response](https://en.wikipedia.org/wiki/Frequency_response)（[中文：頻率響應](https://zh.wikipedia.org/zh-tw/频率响应)）
+
+**文獻與教科書**
+
+- A. V. Oppenheim、R. W. Schafer（2010）。*Discrete-Time Signal Processing*，第 3、5、6 章。第 3 版，Pearson，ISBN 978-0-13-198842-2。
